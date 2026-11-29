@@ -18,9 +18,19 @@ export function Catalogo() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-3xl font-semibold tracking-tight">Os filtros</h2>
-          <p className="mt-2 text-muted-foreground">
-            {totalDisponiveis} de {totalProcessos} já estão na aplicação. O resto está a caminho.
-          </p>
+          <dl className="mt-4 flex gap-8 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Filtros disponíveis</dt>
+              <dd className="text-2xl font-semibold">
+                {totalDisponiveis}
+                <span className="text-base text-muted-foreground"> / {totalProcessos}</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Imagens aceitas</dt>
+              <dd className="text-2xl font-semibold">Cinza · RGB</dd>
+            </div>
+          </dl>
         </div>
         <div className="inline-flex rounded-lg border p-0.5 text-sm" role="group" aria-label="Filtrar lista">
           {[

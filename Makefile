@@ -21,4 +21,4 @@ lint: ## ruff, mypy, eslint e tsc
 	cd frontend && pnpm lint && pnpm exec tsc --noEmit
 
 exemplos: ## regenera as imagens de exemplo da home
-	cd backend && PYTHONPATH=. uv run --with scikit-image python ../scripts/gerar_exemplos.py
+	cd backend && PYTHONPATH=. uv run python ../scripts/gerar_exemplos.py

@@ -35,7 +35,7 @@ export function ImagemView() {
   const usarExemplo = async () => {
     try {
       const blob = await (await fetch("/exemplos/original.png")).blob();
-      await definirArquivo(new File([blob], "exemplo-astronauta.png", { type: "image/png" }));
+      await definirArquivo(new File([blob], "exemplo.png", { type: "image/png" }));
     } catch {
       toast.error("Não foi possível carregar a imagem de exemplo.");
     }
