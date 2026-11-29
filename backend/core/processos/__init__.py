@@ -1,3 +1,9 @@
 """Importar este pacote registra todos os processos."""
 
-from core.processos import hsv_componentes, rgb_componentes  # noqa: F401
+from core.processos import (  # noqa: F401
+    hsv_componentes,
+    limiarizacao,
+    rgb_componentes,
+    transformacao_log,
+    transformacao_potencia,
+)
