@@ -24,6 +24,14 @@ backend/core/processos/
   ...
 ```
 
+## Decisões de projeto
+
+- **RGB em filtros de intensidade** (limiarização, log, potência): aplicados por canal, o que preserva a cor. Cinza segue o mesmo caminho com um único canal.
+- **HSV**: o matiz do OpenCV (0–179) é reescalado para 0–255 só na exibição; saturação e valor ficam como estão.
+- **Vários filtros**: cada um roda sobre a imagem original (não são encadeados) e gera o seu resultado.
+- **Aplicação**: só ao clicar em Aplicar, para não reprocessar a cada movimento de slider.
+- **Compartilhar**: Web Share API quando o navegador suporta; senão copia a imagem para a área de transferência ou baixa o arquivo.
+
 ## Interface
 
 - Sempre revisar o front atrás de erros: console do navegador, estados de carregamento, parâmetros inválidos, imagem cinza x RGB.

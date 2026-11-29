@@ -96,8 +96,11 @@ Cada processo tem um modelo Pydantic com tipo, padrão, limites e descrição. A
 
 `@registrar` adiciona a classe a um dicionário `id -> processo`. A API expõe:
 
-- `GET /processos`: lista com id, nome, grupo, tipos aceitos e schema dos parâmetros.
-- `POST /processos/{id}`: recebe o PNG e os parâmetros, devolve as imagens (PNG em base64), extras e `tempo_ms`.
+- `GET /api/processos`: lista com id, nome, grupo, descrição, tipos aceitos e schema dos parâmetros.
+- `POST /api/imagem/info`: recebe o PNG e devolve tipo (cinza ou rgb) e dimensões; a interface usa para desabilitar processos.
+- `POST /api/processos/{id}`: recebe o PNG e os parâmetros (JSON), devolve as imagens (PNG em base64), extras e `tempo_ms`.
+
+A interface chama `/api/*` no próprio Next, que repassa para o FastAPI (`rewrites` em `next.config.ts`), sem CORS. O limite do proxy foi elevado para 25 MB (o do backend é 20 MB).
 
 A interface pede a lista uma vez, agrupa por `grupo`, desabilita os processos cujo `tipos` não inclui o tipo da imagem carregada e gera o formulário a partir do schema. Assim, um processo novo aparece na tela sem mudar o front.
 
