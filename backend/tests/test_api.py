@@ -1,0 +1,107 @@
+import base64
+import io
+import json
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from api.main import app
+
+client = TestClient(app)
+
+
+def arquivo(png: bytes, nome: str = "a.png"):
+    return {"arquivo": (nome, png, "image/png")}
+
+
+def decodificar(b64: str) -> np.ndarray:
+    return np.asarray(Image.open(io.BytesIO(base64.b64decode(b64))))
+
+
+def test_saude():
+    assert client.get("/api/saude").json() == {"status": "ok"}
+
+
+def test_lista_processos_com_schema():
+    r = client.get("/api/processos")
+    assert r.status_code == 200
+    por_id = {p["id"]: p for p in r.json()}
+    assert set(por_id) == {
+        "rgb_componentes",
+        "hsv_componentes",
+        "limiarizacao",
+        "transformacao_log",
+        "transformacao_potencia",
+    }
+    assert por_id["rgb_componentes"]["tipos"] == ["rgb"]
+    assert por_id["limiarizacao"]["tipos"] == ["cinza", "rgb"]
+    k = por_id["limiarizacao"]["parametros"]["properties"]["k"]
+    assert (k["minimum"], k["maximum"], k["default"]) == (0, 255, 128)
+
+
+@pytest.mark.parametrize(
+    ("nome", "tipo", "forma"), [("cinza", "cinza", (32, 48)), ("rgb", "rgb", (32, 48, 3))]
+)
+def test_info_imagem(png, nome, tipo, forma):
+    r = client.post("/api/imagem/info", files=arquivo(png(nome)))
+    assert r.json() == {"tipo": tipo, "largura": forma[1], "altura": forma[0]}
+
+
+def test_info_imagem_invalida():
+    r = client.post("/api/imagem/info", files=arquivo(b"nao sou png"))
+    assert r.status_code == 400
+
+
+def test_executa_limiarizacao(png, imagens):
+    r = client.post(
+        "/api/processos/limiarizacao",
+        files=arquivo(png("cinza")),
+        data={"params": json.dumps({"k": 100})},
+    )
+    assert r.status_code == 200
+    corpo = r.json()
+    saida = decodificar(corpo["imagens"]["resultado"])
+    assert np.array_equal(saida, np.where(imagens["cinza"] > 100, 255, 0))
+    assert corpo["tempo_ms"] > 0
+
+
+def test_executa_rgb_com_varias_imagens(png):
+    r = client.post("/api/processos/rgb_componentes", files=arquivo(png("rgb")))
+    assert list(r.json()["imagens"]) == ["R", "G", "B"]
+
+
+def test_parametros_padrao_quando_omitidos(png):
+    assert (
+        client.post("/api/processos/transformacao_log", files=arquivo(png("rgb"))).status_code
+        == 200
+    )
+
+
+def test_filtro_rgb_em_cinza_da_400(png):
+    r = client.post("/api/processos/hsv_componentes", files=arquivo(png("cinza")))
+    assert r.status_code == 400 and "cinza" in r.json()["detail"]
+
+
+def test_parametro_invalido_da_422(png):
+    r = client.post(
+        "/api/processos/limiarizacao", files=arquivo(png("cinza")), data={"params": '{"k": 999}'}
+    )
+    assert r.status_code == 422
+
+
+def test_json_quebrado_da_422(png):
+    r = client.post(
+        "/api/processos/limiarizacao", files=arquivo(png("cinza")), data={"params": "{k:"}
+    )
+    assert r.status_code == 422
+
+
+def test_processo_inexistente_da_404(png):
+    assert client.post("/api/processos/xyz", files=arquivo(png("cinza"))).status_code == 404
+
+
+def test_imagem_invalida_no_processo():
+    r = client.post("/api/processos/limiarizacao", files=arquivo(b"lixo"))
+    assert r.status_code == 400
