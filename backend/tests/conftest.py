@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+import core.processos  # noqa: F401  (registra os processos)
 from core.imagem import para_png
 
 
