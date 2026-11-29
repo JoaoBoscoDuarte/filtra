@@ -2,13 +2,13 @@
 
 import { ArrowRight, ImagePlus, Loader2, RefreshCw, Trash2, UploadCloud } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
 import { useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/app/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +58,7 @@ export function ImagemView() {
                 onClick={() => !carregandoImagem && entrada.current?.click()}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), entrada.current?.click())}
                 onDragOver={(e) => (e.preventDefault(), setArrastando(true))}
-                onDragLeave={() => setArrastando(false)}
+                onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setArrastando(false)}
                 onDrop={soltar}
                 className={cn(
                   "group flex min-h-[22rem] cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-8 text-center transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/40",
@@ -102,9 +102,9 @@ export function ImagemView() {
                   <Button variant="outline" onClick={removerImagem}>
                     <Trash2 className="size-4" /> Remover
                   </Button>
-                  <Button render={<Link href="/app/filtros" />} nativeButton={false}>
+                  <LinkButton href="/app/filtros">
                     Escolher filtros <ArrowRight className="size-4" />
-                  </Button>
+                  </LinkButton>
                 </div>
               </div>
             </motion.div>

@@ -2,10 +2,9 @@
 
 import { ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
-import Link from "next/link";
 
 import { Comparador } from "@/components/home/comparador";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 import { totalDisponiveis, totalProcessos } from "@/lib/catalogo";
 
 const entrada = (delay: number) => ({
@@ -38,12 +37,12 @@ export function Hero() {
             original, lado a lado. Depois é só baixar ou compartilhar.
           </motion.p>
           <motion.div {...entrada(0.24)} className="mt-8 flex flex-wrap items-center gap-3">
-            <Button size="lg" className="h-11 px-5 text-base" render={<Link href="/app" />} nativeButton={false}>
+            <LinkButton href="/app" size="lg" className="h-11 px-5 text-base">
               Começar agora <ArrowRight className="size-4" />
-            </Button>
-            <Button size="lg" variant="outline" className="h-11 px-5 text-base" render={<a href="#como-funciona" />} nativeButton={false}>
+            </LinkButton>
+            <LinkButton href="#como-funciona" size="lg" variant="outline" className="h-11 px-5 text-base">
               Como funciona
-            </Button>
+            </LinkButton>
           </motion.div>
           <motion.dl {...entrada(0.32)} className="mt-10 flex gap-8 text-sm">
             <div>

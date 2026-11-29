@@ -2,7 +2,6 @@
 
 import { AlertCircle, ArrowLeft, Copy, ImageUp, Loader2, Play, Plus, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
@@ -10,6 +9,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { ParamsForm } from "@/components/app/params-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ProcessoInfo } from "@/lib/api";
 import { useWorkspace } from "@/lib/workspace";
@@ -34,9 +34,9 @@ export function FiltrosView() {
             <ImageUp className="mx-auto size-10 text-muted-foreground" />
             <h2 className="mt-4 font-semibold">Primeiro, uma imagem</h2>
             <p className="mt-1 text-sm text-muted-foreground">Os filtros disponíveis dependem do tipo da imagem (cinza ou RGB).</p>
-            <Button className="mt-5" render={<Link href="/app/imagem" />} nativeButton={false}>
+            <LinkButton href="/app/imagem" className="mt-5">
               Importar imagem
-            </Button>
+            </LinkButton>
           </div>
         </div>
       </>
@@ -54,9 +54,9 @@ export function FiltrosView() {
         titulo="Filtros"
         descricao={`Passo 2 de 3 · imagem ${info.tipo === "cinza" ? "cinza" : "RGB"} · adicione um ou mais filtros`}
         acoes={
-          <Button variant="outline" size="sm" render={<Link href="/app/imagem" />} nativeButton={false}>
+          <LinkButton href="/app/imagem" variant="outline" size="sm">
             <ArrowLeft className="size-4" /> Imagem
-          </Button>
+          </LinkButton>
         }
       />
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Aperture } from "lucide-react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 
 export function Logo() {
   return (
@@ -27,9 +27,9 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Button render={<Link href="/app" />} nativeButton={false}>
+          <LinkButton href="/app">
             Abrir aplicação
-          </Button>
+          </LinkButton>
         </div>
       </div>
     </header>
