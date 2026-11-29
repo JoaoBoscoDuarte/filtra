@@ -6,7 +6,7 @@ Como o código do filtra é organizado. A regra central: **cada processo é uma 
 
 | Camada | Pasta | Responsabilidade | Não pode |
 |---|---|---|---|
-| Core | `backend/core/` | Algoritmos sobre `numpy.ndarray`. | Importar FastAPI ou saber de HTTP. |
+| Core | `backend/core/` | Processos sobre `numpy.ndarray`, usando bibliotecas de PDI. | Importar FastAPI ou saber de HTTP. |
 | API | `backend/api/` | Receber PNG e parâmetros, chamar o core, devolver o resultado. | Conter lógica de processamento. |
 | Interface | `frontend/` | Carregar imagem, montar controles, exibir resultados. | Processar imagem. |
 
@@ -20,19 +20,15 @@ backend/
     base.py              # Processo (classe abstrata), TipoImagem, Resultado
     registro.py          # dicionário id -> processo
     imagem.py            # ler/salvar PNG, detectar cinza ou RGB
-    processos/           # uma classe por processo: metadados + parâmetros
+    processos/           # uma classe por processo: metadados, parâmetros e chamada à biblioteca
       limiarizacao.py
       ...
-    manual/              # implementação própria (função pura)
-      limiarizacao.py
-    biblioteca/          # mesma função via OpenCV/SciPy/scikit-image
-      limiarizacao.py
   api/
     main.py              # app FastAPI
     rotas.py
   tests/
     imagens/             # PNGs de teste (cinza e RGB, pequenas)
-    test_manual_vs_biblioteca.py
+    test_processos.py
 frontend/
   app/                   # páginas (App Router)
   components/
@@ -84,12 +80,13 @@ class Limiarizacao(Processo):
     Parametros = Parametros
 
     def aplicar(self, img, params):
-        return Resultado({"resultado": manual.limiarizar(img, params.k)}, {})
+        _, saida = cv2.threshold(img, params.k, 255, cv2.THRESH_BINARY)
+        return Resultado({"resultado": saida}, {})
 ```
 
 **Por que classe abstrata (ABC) e não `Protocol`:** temos comportamento comum (validar tipo de imagem, medir tempo) que fica uma vez só em `executar`, e o ABC impede instanciar um processo que esqueceu `aplicar`. `Protocol` serve para classes que não controlamos, o que não é o caso.
 
-**Por que o algoritmo fica numa função à parte (`manual/`, `biblioteca/`):** a classe só descreve o processo; o algoritmo é uma função pura `(img, ...) -> ndarray`, fácil de testar e com a mesma assinatura nas duas pastas, o que torna a comparação direta.
+**Bibliotecas:** OpenCV para operações de imagem (limiar, blur, Laplaciano, Sobel, equalização, mediana, erosão/dilatação), SciPy/scikit-image onde fizer mais sentido, e `numpy.fft` para os filtros na frequência. Sem função pronta (Butterworth, gaussiano na frequência, mediana adaptativa), o processo monta a máscara ou o laço por conta própria.
 
 ## Parâmetros com Pydantic
 
@@ -113,10 +110,14 @@ A interface pede a lista uma vez, agrupa por `grupo`, desabilita os processos cu
 
 ## Testes
 
-`pytest` com um teste parametrizado pelo registro: para cada processo, roda a versão manual e a de biblioteca nas imagens de `tests/imagens/` e compara com tolerância (`np.allclose` ou PSNR mínimo). Diferenças esperadas (tratamento de borda, arredondamento) ficam documentadas no próprio teste. Ruídos, por serem aleatórios, são testados por estatística (média e desvio do ruído) com semente fixa.
+`pytest` com um teste parametrizado pelo registro: para cada processo, roda nas imagens de `tests/imagens/` (cinza e RGB, incluindo toda preta e toda branca) e verifica formato, tipo (`uint8`) e propriedades esperadas (ex.: limiarização só gera 0 e 255; passa-baixa não aumenta a energia de alta frequência; mediana não sai da faixa da vizinhança). Ruídos, por serem aleatórios, são testados por estatística (média e desvio do ruído) com semente fixa.
+
+## Métricas
+
+O enunciado pede "extração das métricas relevantes". Cada `Resultado` leva `extras` com o que fizer sentido para o processo (histogramas na equalização, Laplaciano ajustado no realce, gradiente no Sobel) e o `tempo_ms`. Métricas de comparação entre original e resultado (PSNR, MSE) podem ser calculadas pelo core e exibidas na interface.
 
 ## Tempo de execução
 
-- **Processamento**: medido em `Processo.executar` com `time.perf_counter()` e devolvido como `tempo_ms`; a interface mostra esse valor.
+- **Processamento**: medido em `Processo.executar` com `time.perf_counter()` e devolvido como `tempo_ms`; a interface mostra esse valor (é uma das métricas exibidas).
 - **Rede e renderização**: medido no front com `performance.now()` entre o envio e a imagem exibida.
-- Com os dois números dá para saber se a lentidão está no algoritmo ou na interface. Filtros na frequência devem usar FFT (`numpy.fft`), e filtros no espaço devem ser vetorizados com NumPy em vez de laços em Python puro.
+- Com os dois números dá para saber se a lentidão está no algoritmo ou na interface. Filtros na frequência usam FFT (`numpy.fft`) e filtros no espaço usam as funções vetorizadas da biblioteca. A mediana adaptativa, sem função pronta, é a candidata a ficar lenta: vetorizar ou usar `numba` se passar do limite.
