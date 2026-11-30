@@ -21,14 +21,14 @@ export function RoteiroTeste() {
   };
 
   return (
-    <section aria-label="O que observar" className="rounded-lg border border-primary/30 bg-primary/5">
+    <section aria-label="O que observar" className="rounded-lg border border-destaque/30 bg-primary/10">
       <button
         type="button"
         onClick={() => setAberto((a) => !a)}
         aria-expanded={aberto}
         className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        <FlaskConical className="size-4 shrink-0 text-primary" />
+        <FlaskConical className="size-4 shrink-0 text-destaque" />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold">O que observar</span>
           <span className="block truncate text-xs text-muted-foreground">{imagemTeste.nome}</span>
@@ -37,7 +37,7 @@ export function RoteiroTeste() {
       </button>
 
       {aberto && (
-        <div className="space-y-3 border-t border-primary/20 px-3 py-3">
+        <div className="space-y-3 border-t border-destaque/20 px-3 py-3">
           <p className="text-xs text-pretty text-muted-foreground">
             {imagemTeste.descricao}
             {imagemTeste.credito && <span className="mt-1 block opacity-80">Foto: {imagemTeste.credito}.</span>}
@@ -66,7 +66,7 @@ export function RoteiroTeste() {
           </ul>
           <p className="text-xs text-muted-foreground">
             Clique em Testar para adicionar o filtro e depois em Aplicar.{" "}
-            <button type="button" onClick={() => setGaleriaTestes(true)} className="font-medium text-primary underline-offset-2 hover:underline">
+            <button type="button" onClick={() => setGaleriaTestes(true)} className="font-medium text-destaque underline-offset-2 hover:underline">
               Outra imagem de teste
             </button>
           </p>

@@ -30,7 +30,7 @@ export function GaleriaTestes() {
       <DialogContent className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-5xl">
         <div className="space-y-1">
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <FlaskConical className="size-5 text-primary" /> Imagens de teste
+            <FlaskConical className="size-5 text-destaque" /> Imagens de teste
           </DialogTitle>
           <DialogDescription>
             Imagens feitas para conferir se cada filtro funciona como a teoria diz. Ao abrir uma, o painel da direita mostra o resultado esperado para cada filtro.
@@ -52,7 +52,7 @@ export function GaleriaTestes() {
                 disabled={!!abrindo}
                 className={cn(
                   "group flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-left outline-none transition-shadow hover:border-foreground/20 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
-                  abrindo === t.id && "ring-2 ring-primary",
+                  abrindo === t.id && "ring-2 ring-destaque",
                 )}
               >
                 <div className={cn("h-36 border-b p-3", xadrez)}>

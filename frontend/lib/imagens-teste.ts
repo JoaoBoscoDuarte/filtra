@@ -48,6 +48,8 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "limiarizacao", params: { k: 128 }, esperado: "As 8 primeiras faixas (0 a 119) ficam pretas e as 8 últimas (136 a 255) brancas." },
       { processoId: "transformacao_log", esperado: "As faixas escuras ficam bem distintas entre si; as claras quase se fundem." },
       { processoId: "transformacao_potencia", params: { gama: 2 }, esperado: "O contrário do log: as faixas escuras se fundem no preto e as claras ficam distintas." },
+      { processoId: "media_gaussiana", params: { sigma: 3, janela: 19 }, esperado: "As divisas entre faixas viram rampas suaves de ≈ 12 px; o centro de cada faixa mantém o valor." },
+      { processoId: "filtro_mediana", params: { janela: 5 }, esperado: "Nada muda: a mediana preserva bordas retas entre regiões uniformes." },
     ],
   },
   {
@@ -94,6 +96,44 @@ export const imagensTeste: ImagemTeste[] = [
     ],
   },
   {
+    id: "pontos_quadrados_cinza",
+    categoria: "sintetica",
+    nome: "Pontos e quadrados",
+    tipo: "cinza",
+    descricao: "Quadrados brancos de 1, 3, 5 e 9 px e uma linha de 1 px sobre fundo preto. Com janela 3 o resultado de cada filtro é exato.",
+    observar: [
+      { processoId: "filtro_mediana", params: { janela: 3 }, esperado: "O ponto de 1 px e a linha somem; os quadrados de 3, 5 e 9 px ficam, só perdendo os cantos. Com janela 5 some também o de 3 px." },
+      { processoId: "filtro_minimo", params: { janela: 3 }, esperado: "O ponto e a linha somem e cada quadrado encolhe 1 px por lado: 9 → 7, 5 → 3, 3 → 1." },
+      { processoId: "filtro_maximo", params: { janela: 3 }, esperado: "Tudo cresce 1 px por lado: o ponto vira 3 × 3, os quadrados viram 5, 7 e 11 px e a linha fica com 3 px de espessura." },
+      { processoId: "media_gaussiana", params: { sigma: 1, janela: 7 }, esperado: "Cada forma vira uma mancha difusa; o ponto de 1 px quase desaparece (fica cinza bem escuro), porque sua energia se espalha pela janela." },
+    ],
+  },
+  {
+    id: "objeto_sal_pimenta_cinza",
+    categoria: "sintetica",
+    nome: "Objeto com sal e pimenta",
+    tipo: "cinza",
+    descricao: "O círculo sobre fundo, sem o ruído gaussiano, com 10 % dos pixels virando branco ou preto.",
+    observar: [
+      { processoId: "filtro_mediana", params: { janela: 3 }, esperado: "O ruído praticamente some: os pixels errados caem de 10 % para menos de 0,1 %, e a borda do círculo continua nítida." },
+      { processoId: "filtro_minimo", params: { janela: 3 }, esperado: "O sal some, mas cada ponto de pimenta vira um quadrado preto: cerca de 37 % da imagem fica preta. Mostra por que o mínimo não serve para sal e pimenta." },
+      { processoId: "filtro_maximo", params: { janela: 3 }, esperado: "O contrário: a pimenta some e o sal se espalha em quadrados brancos (≈ 37 % da imagem)." },
+      { processoId: "media_gaussiana", params: { sigma: 1, janela: 7 }, esperado: "Os impulsos viram manchas cinza borradas em vez de sumir: a média é influenciada pelos valores extremos." },
+    ],
+  },
+  {
+    id: "objeto_ruido_gaussiano_cinza",
+    categoria: "sintetica",
+    nome: "Objeto com ruído gaussiano",
+    tipo: "cinza",
+    descricao: "O círculo sobre fundo com ruído gaussiano de σ = 25: o fundo, que deveria ser liso, varia ≈ 25 níveis.",
+    observar: [
+      { processoId: "media_gaussiana", params: { sigma: 1, janela: 7 }, esperado: "O granulado diminui bem: o desvio do fundo cai de ≈ 25 para ≈ 7. Com σ = 2 (janela 13) cai para ≈ 3, mas a borda do círculo fica visivelmente borrada." },
+      { processoId: "filtro_mediana", params: { janela: 3 }, esperado: "Reduz menos que a gaussiana neste ruído (desvio do fundo ≈ 11), mas mantém a borda mais nítida." },
+      { processoId: "limiarizacao", params: { k: 120 }, esperado: "Sem filtrar, aparecem pontos soltos dentro e fora do círculo. Compare com a versão sem ruído (Objeto e fundo)." },
+    ],
+  },
+  {
     id: "foto_escura",
     categoria: "variacao",
     nome: "Foto escura",
@@ -116,6 +156,29 @@ export const imagensTeste: ImagemTeste[] = [
     ],
   },
   {
+    id: "foto_sal_pimenta",
+    categoria: "variacao",
+    nome: "Foto com sal e pimenta",
+    tipo: "rgb",
+    descricao: "A foto de exemplo com 8 % dos pixels virando branco ou preto nos três canais.",
+    observar: [
+      { processoId: "filtro_mediana", params: { janela: 3 }, esperado: "Os pontos somem: de 8 % de pixels branco ou preto puros sobra ≈ 0,01 %. Contornos e cores continuam nítidos." },
+      { processoId: "media_gaussiana", params: { sigma: 1, janela: 5 }, esperado: "Os pontos viram manchinhas claras e escuras borradas, e a foto inteira perde nitidez." },
+      { processoId: "filtro_minimo", params: { janela: 3 }, esperado: "O sal some e a pimenta se espalha em quadradinhos pretos." },
+    ],
+  },
+  {
+    id: "foto_ruido_gaussiano",
+    categoria: "variacao",
+    nome: "Foto com ruído gaussiano",
+    tipo: "rgb",
+    descricao: "A foto de exemplo com ruído gaussiano de σ = 25, sorteado em cada canal (granulado colorido).",
+    observar: [
+      { processoId: "media_gaussiana", params: { sigma: 1.5, janela: 9 }, esperado: "O granulado colorido some quase todo, ao custo de bordas mais suaves." },
+      { processoId: "filtro_mediana", params: { janela: 5 }, esperado: "Também limpa, com bordas mais firmes que a gaussiana, mas com aspecto de \"pintura\" nas áreas lisas." },
+    ],
+  },
+  {
     id: "foto_cinza",
     categoria: "variacao",
     nome: "Foto em cinza",
@@ -124,6 +187,8 @@ export const imagensTeste: ImagemTeste[] = [
     observar: [
       { processoId: "limiarizacao", esperado: "Silhueta em preto e branco; mude k para ver quais regiões entram ou saem." },
       { processoId: "rgb_componentes", esperado: "Fica desabilitado na biblioteca: só funciona com imagens coloridas." },
+      { processoId: "ruido_sal_pimenta", params: { densidade: 0.1 }, esperado: "Cerca de 10 % dos pixels viram branco ou preto, metade de cada. Mude a semente para sortear outros pixels." },
+      { processoId: "ruido_gaussiano", params: { desvio: 25 }, esperado: "Granulado em toda a foto; nas áreas quase brancas parte do ruído é cortada em 255." },
     ],
   },
   {

@@ -40,7 +40,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { useAtalho } from "@/lib/atalho";
 import { cn } from "@/lib/utils";
-import { useWorkspace } from "@/lib/workspace";
+import { useWorkspace, type ModoAplicacao } from "@/lib/workspace";
 
 function Menu({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
@@ -136,7 +136,7 @@ export function MenuBar() {
   const atalho = useAtalho();
   const noEditor = e.tela === "editor";
   const temResultado = w.resultados.some((r) => r.status === "ok");
-  const podeAplicar = !!w.arquivo && w.filtros.length > 0 && !w.aplicando;
+  const podeAplicar = !!w.arquivo && w.filtros.length > 0 && !w.aplicando && !w.erroSequencia;
 
   return (
     <header className="grid h-14 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b bg-sidebar px-2 md:grid-cols-[1fr_auto_1fr]">
@@ -169,6 +169,14 @@ export function MenuBar() {
               <Play /> Aplicar filtros
               <DropdownMenuShortcut>{atalho("↵")}</DropdownMenuShortcut>
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Como aplicar</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={w.modoAplicacao} onValueChange={(v) => w.setModoAplicacao(v as ModoAplicacao)}>
+                <DropdownMenuRadioItem value="separado">Separados (cada um na original)</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="sequencia">Em sequência (um após o outro)</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={w.limparFiltros} disabled={!w.filtros.length}>
               <X /> Remover todos os filtros

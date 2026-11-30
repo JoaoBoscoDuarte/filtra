@@ -12,7 +12,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ProcessoInfo } from "@/lib/api";
 import { useAtalho } from "@/lib/atalho";
-import { explicacoes, URL_ORIGINAL_EXEMPLO, urlExemplo } from "@/lib/explicacoes";
+import { entradaDe, explicacoes, urlExemplo } from "@/lib/explicacoes";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -35,7 +35,7 @@ function Acao({ icone: Icone, titulo, descricao, atalho, onClick, disabled, chil
       className="group flex w-full items-center gap-3 rounded-lg p-2 text-left outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
     >
       {children ?? (
-        <span className="grid size-9 shrink-0 place-items-center rounded-md border bg-background text-primary">
+        <span className="grid size-9 shrink-0 place-items-center rounded-md border bg-background text-destaque">
           <Icone className="size-4" />
         </span>
       )}
@@ -102,7 +102,7 @@ function PainelLateral() {
             ["Compare e exporte", "Cada filtro gera um resultado separado, comparado com a original."],
           ].map(([t, d], i) => (
             <li key={t} className="flex gap-3">
-              <span className="relative grid size-5 shrink-0 place-items-center rounded-full border bg-sidebar text-xs font-semibold text-primary tabular-nums">{i + 1}</span>
+              <span className="relative grid size-5 shrink-0 place-items-center rounded-full border bg-sidebar text-xs font-semibold text-destaque tabular-nums">{i + 1}</span>
               <span className="text-sm">
                 <span className="font-medium">{t}</span>
                 <span className="block text-xs text-muted-foreground">{d}</span>
@@ -146,7 +146,7 @@ function MiniaturaDividida({ processo }: { processo: ProcessoInfo }) {
   return (
     <div className="relative h-full bg-muted">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={URL_ORIGINAL_EXEMPLO} alt="" className="absolute inset-0 size-full object-cover" />
+      <img src={entradaDe(processo.id).url} alt="" className="absolute inset-0 size-full object-cover" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={urlExemplo(processo.id, ex.saida)} alt="" className="absolute inset-0 size-full object-cover [clip-path:inset(0_50%_0_0)] transition-[clip-path] duration-500 group-hover:[clip-path:inset(0_15%_0_0)]" />
       <div className="absolute inset-y-0 left-1/2 w-px bg-white/90 shadow transition-[left] duration-500 group-hover:left-[85%]" />

@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { Comparador } from "@/components/editor/visualizacao";
 import { Badge } from "@/components/ui/badge";
 import type { ProcessoInfo } from "@/lib/api";
-import { explicacoes, URL_ORIGINAL_EXEMPLO, urlExemplo } from "@/lib/explicacoes";
+import { entradaDe, explicacoes, urlExemplo } from "@/lib/explicacoes";
 import { cn } from "@/lib/utils";
 
 const fmt = (v: unknown) => (typeof v === "number" ? v.toLocaleString("pt-BR", { maximumFractionDigits: 3 }) : String(v));
@@ -32,10 +32,11 @@ export function ExemploVisual({ processo }: { processo: ProcessoInfo }) {
     );
   }
   const ex = exp.exemplos[Math.min(i, exp.exemplos.length - 1)];
+  const entrada = entradaDe(processo.id);
   return (
     <figure className="space-y-2">
       <div className="aspect-square w-full">
-        <Comparador original={URL_ORIGINAL_EXEMPLO} resultado={urlExemplo(processo.id, ex.saida)} titulo={ex.rotulo} largura={1} altura={1} />
+        <Comparador original={entrada.url} rotuloOriginal={entrada.rotulo} resultado={urlExemplo(processo.id, ex.saida)} titulo={ex.rotulo} largura={1} altura={1} />
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>Arraste a divisória para comparar{exp.paramsExemplo ? ` · ${exp.paramsExemplo}` : ""}</span>

@@ -19,6 +19,8 @@ export type Explicacao = {
   atencao?: string;
   /** parâmetros usados nas imagens de exemplo; o primeiro exemplo vira a miniatura do guia */
   paramsExemplo?: string;
+  /** imagem de entrada do exemplo (/exemplos/entrada_<nome>.png); sem ela, a foto original */
+  entradaExemplo?: { arquivo: string; rotulo: string };
   exemplos: ExemploExplicacao[];
 };
 
@@ -128,10 +130,152 @@ export const explicacoes: Record<string, Explicacao> = {
     paramsExemplo: "γ = 0,5",
     exemplos: [{ saida: "resultado", rotulo: "Resultado" }],
   },
+
+  media_gaussiana: {
+    resumo: "Suaviza a imagem com uma média ponderada: os vizinhos mais próximos pesam mais.",
+    comoFunciona: [
+      "Cada pixel vira a média da vizinhança n × n, mas com pesos tirados de uma gaussiana (um sino) centrada nele. O pixel central pesa mais e os pesos caem conforme a distância.",
+      "O desvio σ controla a largura do sino: σ pequeno quase não muda a imagem, σ grande borra bastante. A janela precisa ter ≈ 6σ de lado para caber o sino inteiro; se for menor, o sino é cortado e o filtro fica mais fraco.",
+    ],
+    formula: {
+      expressao: "G(x, y) = e^(−(x² + y²) / 2σ²) / Σ G",
+      legenda: ["(x, y): distância até o pixel central", "os pesos são divididos pela soma, então a média da imagem se mantém"],
+    },
+    parametros: {
+      sigma: "Largura da gaussiana. Dobrar σ mais que dobra o borrão percebido.",
+      janela: "Lado da vizinhança. Para σ = 1, uma janela 7 × 7 já contém praticamente toda a gaussiana.",
+    },
+    quandoUsar: [
+      "Reduzir ruído gaussiano (granulado fino).",
+      "Suavizar antes de detectar bordas, para o detector não reagir ao ruído.",
+    ],
+    atencao: "Borra as bordas junto com o ruído. Para ruído sal e pimenta, a mediana funciona muito melhor.",
+    paramsExemplo: "σ = 1,5, janela 7",
+    entradaExemplo: { arquivo: "gaussiano", rotulo: "Com ruído" },
+    exemplos: [{ saida: "resultado", rotulo: "Suavizada" }],
+  },
+
+  filtro_mediana: {
+    resumo: "Troca cada pixel pela mediana dos vizinhos. Remove sal e pimenta sem borrar as bordas.",
+    comoFunciona: [
+      "Os valores da vizinhança n × n são ordenados e o do meio vira o novo valor do pixel. Num 3 × 3 são 9 valores, e o quinto da lista ordenada é a mediana.",
+      "Um ponto de sal (255) ou pimenta (0) fica sempre numa ponta da lista, então quase nunca é escolhido: ele some. Numa borda, a maioria dos vizinhos está de um dos lados, então a borda continua nítida.",
+    ],
+    parametros: {
+      janela: "Janelas maiores removem manchas de ruído maiores, mas apagam detalhes finos e arredondam cantos.",
+    },
+    quandoUsar: [
+      "Ruído impulsivo: sal, pimenta, sal e pimenta, pixels mortos.",
+      "Limpar a imagem preservando contornos.",
+    ],
+    atencao: "Não é linear: não existe um núcleo de convolução para a mediana. Linhas mais finas que metade da janela desaparecem.",
+    paramsExemplo: "janela 3",
+    entradaExemplo: { arquivo: "sal_pimenta", rotulo: "Com sal e pimenta" },
+    exemplos: [{ saida: "resultado", rotulo: "Mediana" }],
+  },
+
+  filtro_minimo: {
+    resumo: "Troca cada pixel pelo menor valor da vizinhança. Escurece e apaga pontos brancos.",
+    comoFunciona: [
+      "Cada pixel recebe o menor valor da vizinhança n × n. Regiões claras encolhem e regiões escuras crescem, o que equivale à erosão da morfologia matemática.",
+      "Um ponto branco isolado (sal) é cercado por vizinhos mais escuros, então some. Já um ponto preto (pimenta) se espalha e vira um quadrado do tamanho da janela.",
+    ],
+    formula: { expressao: "s(x, y) = min { r(i, j) : (i, j) na janela de (x, y) }", legenda: ["r: imagem original", "s: resultado"] },
+    parametros: {
+      janela: "Uma região clara encolhe (n − 1) / 2 pixels de cada lado. Objetos claros menores que a janela desaparecem.",
+    },
+    quandoUsar: ["Remover ruído sal.", "Separar objetos claros que se tocam por pontes finas."],
+    atencao: "Piora o ruído pimenta: cada ponto preto vira um quadrado preto.",
+    paramsExemplo: "janela 3",
+    entradaExemplo: { arquivo: "sal", rotulo: "Com sal" },
+    exemplos: [{ saida: "resultado", rotulo: "Mínimo" }],
+  },
+
+  filtro_maximo: {
+    resumo: "Troca cada pixel pelo maior valor da vizinhança. Clareia e apaga pontos pretos.",
+    comoFunciona: [
+      "Cada pixel recebe o maior valor da vizinhança n × n. Regiões claras crescem e regiões escuras encolhem, o que equivale à dilatação da morfologia matemática.",
+      "Um ponto preto isolado (pimenta) é cercado por vizinhos mais claros, então some. Já um ponto branco (sal) se espalha e vira um quadrado do tamanho da janela.",
+    ],
+    formula: { expressao: "s(x, y) = max { r(i, j) : (i, j) na janela de (x, y) }", legenda: ["r: imagem original", "s: resultado"] },
+    parametros: {
+      janela: "Uma região clara cresce (n − 1) / 2 pixels de cada lado. Buracos escuros menores que a janela são preenchidos.",
+    },
+    quandoUsar: ["Remover ruído pimenta.", "Fechar falhas e buracos pequenos em objetos claros."],
+    atencao: "Piora o ruído sal: cada ponto branco vira um quadrado branco.",
+    paramsExemplo: "janela 3",
+    entradaExemplo: { arquivo: "pimenta", rotulo: "Com pimenta" },
+    exemplos: [{ saida: "resultado", rotulo: "Máximo" }],
+  },
+
+  ruido_gaussiano: {
+    resumo: "Soma a cada pixel um valor aleatório de uma distribuição normal: o granulado de sensor.",
+    comoFunciona: [
+      "Para cada pixel é sorteado um número de uma normal com média μ e desvio σ, que é somado à intensidade. O resultado é recortado em 0–255.",
+      "Cerca de 68 % dos pixels mudam no máximo σ níveis e 95 % no máximo 2σ. Em imagens coloridas cada canal recebe um sorteio próprio, por isso o granulado aparece colorido.",
+    ],
+    formula: { expressao: "s = r + η,   η ~ N(μ, σ²)", legenda: ["r: intensidade original", "η: ruído sorteado por pixel"] },
+    parametros: {
+      desvio: "Intensidade do ruído. Com σ = 25 o granulado já é bem visível.",
+      media: "Desloca o ruído: com μ > 0 a imagem também clareia, com μ < 0 escurece.",
+      semente: "Controla o sorteio. A mesma semente gera sempre o mesmo ruído, o que permite comparar filtros com a mesma entrada.",
+    },
+    quandoUsar: ["Simular ruído de sensor em pouca luz.", "Gerar entradas para testar a média gaussiana e outros filtros de suavização."],
+    atencao: "Em regiões quase pretas ou quase brancas parte do ruído é cortada em 0 ou 255, então a média ali deixa de ser μ.",
+    paramsExemplo: "σ = 25, μ = 0",
+    exemplos: [{ saida: "resultado", rotulo: "Com ruído" }],
+  },
+
+  ruido_sal: {
+    resumo: "Pixels sorteados viram branco puro (255).",
+    comoFunciona: [
+      "Cada pixel tem uma chance igual à densidade de ser atingido. Os atingidos viram 255; os outros não mudam.",
+      "Em imagens coloridas o mesmo pixel vira branco nos três canais, como um pixel queimado do sensor.",
+    ],
+    parametros: { densidade: "Fração dos pixels atingidos: 0,05 atinge cerca de 5 %.", semente: "A mesma semente atinge sempre os mesmos pixels." },
+    quandoUsar: ["Gerar entradas para testar o filtro de mínimo e a mediana."],
+    paramsExemplo: "densidade 0,08",
+    exemplos: [{ saida: "resultado", rotulo: "Com sal" }],
+  },
+
+  ruido_pimenta: {
+    resumo: "Pixels sorteados viram preto puro (0).",
+    comoFunciona: [
+      "Cada pixel tem uma chance igual à densidade de ser atingido. Os atingidos viram 0; os outros não mudam.",
+      "Em imagens coloridas o mesmo pixel vira preto nos três canais, como um pixel morto do sensor.",
+    ],
+    parametros: { densidade: "Fração dos pixels atingidos: 0,05 atinge cerca de 5 %.", semente: "A mesma semente atinge sempre os mesmos pixels." },
+    quandoUsar: ["Gerar entradas para testar o filtro de máximo e a mediana."],
+    paramsExemplo: "densidade 0,08",
+    exemplos: [{ saida: "resultado", rotulo: "Com pimenta" }],
+  },
+
+  ruido_sal_pimenta: {
+    resumo: "Pixels sorteados viram branco ou preto: o ruído impulsivo clássico.",
+    comoFunciona: [
+      "Uma fração dos pixels (a densidade) é atingida. Entre os atingidos, a proporção de sal define quantos viram branco; o resto vira preto.",
+      "Com proporção 0,5, metade vira sal e metade pimenta. Com 0 ou 1 o resultado é igual ao ruído só de pimenta ou só de sal.",
+    ],
+    parametros: {
+      densidade: "Fração total dos pixels atingidos.",
+      proporcao_sal: "Distribuição entre sal e pimenta: 0 = só pimenta, 1 = só sal.",
+      semente: "A mesma semente atinge sempre os mesmos pixels.",
+    },
+    quandoUsar: ["Simular falhas de transmissão ou pixels defeituosos.", "Gerar entradas para testar a mediana, que é o filtro certo para este ruído."],
+    atencao: "Mínimo e máximo sozinhos não resolvem: cada um remove um tipo de impulso e espalha o outro.",
+    paramsExemplo: "densidade 0,08, proporção 0,5",
+    exemplos: [{ saida: "resultado", rotulo: "Com sal e pimenta" }],
+  },
 };
 
 export const urlExemplo = (processoId: string, saida: string) => `/exemplos/${processoId}_${saida}.png`;
 export const URL_ORIGINAL_EXEMPLO = "/exemplos/original.png";
+
+/** Entrada usada no exemplo de um processo: a foto original ou uma versão ruidosa dela. */
+export const entradaDe = (processoId: string) => {
+  const e = explicacoes[processoId]?.entradaExemplo;
+  return e ? { url: `/exemplos/entrada_${e.arquivo}.png`, rotulo: e.rotulo } : { url: URL_ORIGINAL_EXEMPLO, rotulo: "Original" };
+};
 
 /** Miniatura de um processo (primeiro exemplo do guia), ou null se ele ainda não tem exemplo. */
 export const miniaturaDe = (processoId: string) => {

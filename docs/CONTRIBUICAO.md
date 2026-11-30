@@ -28,7 +28,7 @@ backend/core/processos/
 
 - **RGB em filtros de intensidade** (limiarização, log, potência): aplicados por canal, o que preserva a cor. Cinza segue o mesmo caminho com um único canal.
 - **HSV**: o matiz é calculado em ponto flutuante (0° a 360°) e levado para 0–255 na exibição, com erro abaixo de 1°. O caminho de 8 bits do OpenCV guarda o matiz em passos de 2° (0–179) e foi evitado por isso. Saturação e valor ficam como estão.
-- **Vários filtros**: cada um roda sobre a imagem original (não são encadeados) e gera o seu resultado.
+- **Vários filtros**: há dois modos. Em "Separados" (padrão) cada filtro roda sobre a imagem original e gera o seu resultado. Em "Em sequência" cada filtro recebe a saída do anterior e cada passo vira um resultado. Processos com mais de uma saída (componentes RGB e HSV, declarados em `Processo.saidas`) só podem ser o último passo.
 - **Aplicação**: só ao clicar em Aplicar, para não reprocessar a cada movimento de slider.
 - **Compartilhar**: Web Share API quando o navegador suporta; senão copia a imagem para a área de transferência ou baixa o arquivo.
 

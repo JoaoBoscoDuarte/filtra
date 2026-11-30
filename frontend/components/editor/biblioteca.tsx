@@ -61,7 +61,7 @@ function Item({ processo }: { processo: ProcessoInfo }) {
           <span className="flex items-center gap-1.5">
             <span className="truncate text-sm font-medium">{processo.nome}</span>
             {qtd > 0 && (
-              <span className="rounded bg-primary/15 px-1 text-xs font-semibold text-primary tabular-nums" title={`${qtd} na pilha`}>
+              <span className="rounded bg-primary/15 px-1 text-xs font-semibold text-destaque tabular-nums" title={`${qtd} na pilha`}>
                 {qtd}
               </span>
             )}

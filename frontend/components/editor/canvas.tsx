@@ -116,8 +116,8 @@ export function Canvas() {
       <div className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <h2 className="truncate text-base font-medium">
-            {r && <span className="text-muted-foreground tabular-nums">{e.foco + 1} · </span>}
-            {r ? r.titulo : "Original"}
+            {r && <span className="text-muted-foreground tabular-nums">{r.cadeia ? `Passo ${e.foco + 1}` : e.foco + 1} · </span>}
+            {r ? (r.cadeia ? r.cadeia.join(" → ") : r.titulo) : "Original"}
           </h2>
           {r && (
             <span className="hidden truncate font-mono text-xs text-muted-foreground md:inline">{rotuloParams(r.params).join("  ")}</span>

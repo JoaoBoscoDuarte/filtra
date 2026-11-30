@@ -18,10 +18,17 @@ Outros comandos: `make test` (pytest), `make lint` (ruff, mypy, eslint, tsc), `m
 
 ## Como usar
 
-1. **Imagem**: arraste ou escolha um PNG (há um botão de imagem de exemplo).
-2. **Filtros**: adicione um ou mais filtros e ajuste os parâmetros. Cada filtro é aplicado à imagem original.
-3. **Resultados**: compare original e resultado lado a lado, baixe um PNG, os selecionados ou tudo em `.zip`, ou compartilhe.
+1. **Abra uma imagem**: arraste um PNG para a janela, use Arquivo → Abrir imagem (`Ctrl+O`), a imagem de exemplo ou uma das imagens de teste.
+2. **Monte a pilha de filtros**: escolha na biblioteca (à esquerda) e ajuste os parâmetros no painel da direita. Em **Separados**, cada filtro é aplicado à imagem original. Em **Em sequência**, cada filtro recebe o resultado do anterior (por exemplo, ruído → mediana → limiarização), e cada passo aparece como resultado.
+3. **Aplique e compare** (`Ctrl+Enter`): cada filtro vira um resultado na faixa de baixo, comparado com a original no centro (deslizando, lado a lado ou só o resultado). Baixe um PNG, os selecionados ou tudo em `.zip`.
+
+A tela de início traz o guia de filtros, com a explicação de cada processo. As imagens de teste mostram o resultado esperado de cada filtro, para conferir se ele está certo.
 
 ## Filtros disponíveis
 
-Componentes RGB, componentes HSV, limiarização, transformação logarítmica e transformação de potência. Os demais ainda não estão implementados (veja [docs/CHECKLIST.md](docs/CHECKLIST.md)).
+- **Decomposição de cores**: componentes RGB, componentes HSV
+- **Transformações de intensidade**: limiarização, logarítmica, potência
+- **Filtros no espaço**: média gaussiana, mediana, mínimo, máximo (janela ímpar de 3 a 31)
+- **Ruídos**: gaussiano, sal, pimenta, sal e pimenta
+
+Os demais processos do enunciado ainda não estão implementados (veja [docs/CHECKLIST.md](docs/CHECKLIST.md)).

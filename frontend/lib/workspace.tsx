@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import {
   ApiError,
+  arquivoDeDataUrl,
   executarProcesso,
   infoImagem,
   listarProcessos,
@@ -16,6 +17,9 @@ import {
 
 export type Filtro = { uid: string; processoId: string; params: Record<string, number | boolean | string> };
 
+/** "separado": cada filtro sobre a original. "sequencia": cada filtro sobre o resultado do anterior. */
+export type ModoAplicacao = "separado" | "sequencia";
+
 export type ImagemResultado = { nome: string; url: string };
 
 export type Resultado = {
@@ -24,6 +28,8 @@ export type Resultado = {
   titulo: string;
   params: Record<string, number | boolean | string>;
   status: "carregando" | "ok" | "erro";
+  /** em sequência: nomes dos passos até este, inclusive (ex.: ["Ruído sal", "Mediana"]) */
+  cadeia?: string[];
   imagens: ImagemResultado[];
   tempoMs?: number; // processamento no servidor
   totalMs?: number; // ida e volta + decodificação (rede + renderização)
@@ -48,6 +54,11 @@ type Ctx = {
   duplicarFiltro: (uid: string) => void;
   alterarParam: (uid: string, chave: string, valor: number | boolean | string) => void;
   limparFiltros: () => void;
+  moverFiltro: (uid: string, delta: -1 | 1) => void;
+  modoAplicacao: ModoAplicacao;
+  setModoAplicacao: (m: ModoAplicacao) => void;
+  /** em sequência, um processo com várias saídas (RGB, HSV) fora da última posição; null se a pilha é válida */
+  erroSequencia: string | null;
 
   resultados: Resultado[];
   aplicando: boolean;
@@ -86,6 +97,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [tentativa, setTentativa] = useState(0);
 
   const [filtros, setFiltros] = useState<Filtro[]>([]);
+  const [modoAplicacao, setModoAplicacao] = useState<ModoAplicacao>("separado");
   const [resultados, setResultados] = useState<Resultado[]>([]);
   const [aplicando, setAplicando] = useState(false);
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
@@ -181,21 +193,47 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [],
   );
   const limparFiltros = useCallback(() => setFiltros([]), []);
+  const moverFiltro = useCallback(
+    (uid: string, delta: -1 | 1) =>
+      setFiltros((f) => {
+        const i = f.findIndex((x) => x.uid === uid);
+        const j = i + delta;
+        if (i < 0 || j < 0 || j >= f.length) return f;
+        const n = [...f];
+        [n[i], n[j]] = [n[j], n[i]];
+        return n;
+      }),
+    [],
+  );
+
+  const erroSequencia = useMemo(() => {
+    if (modoAplicacao !== "sequencia") return null;
+    const i = filtros.findIndex((fi, k) => k < filtros.length - 1 && (processos?.find((x) => x.id === fi.processoId)?.saidas.length ?? 1) > 1);
+    if (i < 0) return null;
+    const p = processos!.find((x) => x.id === filtros[i].processoId)!;
+    return `${p.nome} gera ${p.saidas.length} imagens (${p.saidas.join(", ")}) e por isso só pode ser o último passo da sequência.`;
+  }, [modoAplicacao, filtros, processos]);
 
   const aplicar = useCallback(async () => {
     if (!arquivo || !processos || !filtros.length) return false;
+    if (erroSequencia) {
+      toast.error(erroSequencia);
+      return false;
+    }
+    const sequencia = modoAplicacao === "sequencia";
     const id = ++rodada.current;
     const lote = filtros.map((fi) => {
       const p = processos.find((x) => x.id === fi.processoId)!;
       return { fi, p };
     });
-    const iniciais: Resultado[] = lote.map(({ fi, p }) => ({
+    const iniciais: Resultado[] = lote.map(({ fi, p }, i) => ({
       uid: crypto.randomUUID(),
       processoId: p.id,
       titulo: p.nome,
       params: { ...fi.params },
       status: "carregando",
       imagens: [],
+      cadeia: sequencia ? lote.slice(0, i + 1).map((x) => x.p.nome) : undefined,
     }));
     setResultados(iniciais);
     setSelecionados(new Set());
@@ -204,25 +242,37 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const atualizar = (uid: string, patch: Partial<Resultado>) =>
       rodada.current === id && setResultados((r) => r.map((x) => (x.uid === uid ? { ...x, ...patch } : x)));
 
-    await Promise.all(
-      iniciais.map(async (res) => {
-        const inicio = performance.now();
-        try {
-          const r = await executarProcesso(res.processoId, arquivo, res.params);
-          atualizar(res.uid, {
-            status: "ok",
-            imagens: Object.entries(r.imagens).map(([nome, b64]) => ({ nome, url: urlPng(b64) })),
-            tempoMs: r.tempo_ms,
-            totalMs: performance.now() - inicio,
-          });
-        } catch (e) {
-          atualizar(res.uid, { status: "erro", erro: e instanceof Error ? e.message : "Erro desconhecido." });
+    const rodar = async (res: Resultado, entrada: File) => {
+      const inicio = performance.now();
+      try {
+        const r = await executarProcesso(res.processoId, entrada, res.params);
+        const imagens = Object.entries(r.imagens).map(([nome, b64]) => ({ nome, url: urlPng(b64) }));
+        atualizar(res.uid, { status: "ok", imagens, tempoMs: r.tempo_ms, totalMs: performance.now() - inicio });
+        return imagens;
+      } catch (e) {
+        atualizar(res.uid, { status: "erro", erro: e instanceof Error ? e.message : "Erro desconhecido." });
+        return null;
+      }
+    };
+
+    if (sequencia) {
+      // um passo por vez: a saída de cada passo vira a entrada do próximo
+      let entrada: File = arquivo;
+      for (let i = 0; i < iniciais.length; i++) {
+        if (rodada.current !== id) return false;
+        const imagens = await rodar(iniciais[i], entrada);
+        if (!imagens) {
+          for (const res of iniciais.slice(i + 1)) atualizar(res.uid, { status: "erro", erro: `Não executado: o passo ${i + 1} falhou.` });
+          break;
         }
-      }),
-    );
+        entrada = arquivoDeDataUrl(imagens[0].url, `passo_${i + 1}.png`);
+      }
+    } else {
+      await Promise.all(iniciais.map((res) => rodar(res, arquivo)));
+    }
     if (rodada.current === id) setAplicando(false);
     return rodada.current === id;
-  }, [arquivo, processos, filtros]);
+  }, [arquivo, processos, filtros, modoAplicacao, erroSequencia]);
 
   const alternarSelecao = useCallback(
     (uid: string) =>
@@ -243,12 +293,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       arquivo, previewUrl, info, carregandoImagem, definirArquivo, removerImagem,
       processos, erroProcessos, recarregarProcessos,
       filtros, adicionarFiltro, removerFiltro, duplicarFiltro, alterarParam, limparFiltros,
+      moverFiltro, modoAplicacao, setModoAplicacao, erroSequencia,
       resultados, aplicando, aplicar, selecionados, alternarSelecao, selecionarTodos,
     }),
     [
       arquivo, previewUrl, info, carregandoImagem, definirArquivo, removerImagem,
       processos, erroProcessos, recarregarProcessos,
       filtros, adicionarFiltro, removerFiltro, duplicarFiltro, alterarParam, limparFiltros,
+      moverFiltro, modoAplicacao, erroSequencia,
       resultados, aplicando, aplicar, selecionados, alternarSelecao, selecionarTodos,
     ],
   );

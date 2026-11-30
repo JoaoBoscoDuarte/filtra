@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { URL_ORIGINAL_EXEMPLO } from "@/lib/explicacoes";
+import { entradaDe, URL_ORIGINAL_EXEMPLO } from "@/lib/explicacoes";
 import { imagensTeste, urlTeste, type ImagemTeste } from "@/lib/imagens-teste";
 import { arquivosDe, baixar, compartilhar, nomeBase } from "@/lib/exportar";
 import { useWorkspace, type Resultado } from "@/lib/workspace";
@@ -35,7 +35,8 @@ type EditorCtx = {
   abrirArquivo: () => void;
   /** abre o arquivo e, se der certo, vai para o editor */
   abrir: (f: File) => Promise<boolean>;
-  usarExemplo: () => Promise<boolean>;
+  /** abre a foto de exemplo (ou outra imagem de /exemplos, como a versão com ruído) */
+  usarExemplo: (url?: string) => Promise<boolean>;
   /** imagem de teste aberta (para mostrar o que observar), ou null */
   imagemTeste: ImagemTeste | null;
   abrirTeste: (id: string) => Promise<boolean>;
@@ -96,15 +97,16 @@ export function EditorProvider({ children }: { children: ReactNode }) {
     [definirArquivo],
   );
 
-  const usarExemplo = useCallback(async () => {
+  const usarExemplo = useCallback(async (url: string = URL_ORIGINAL_EXEMPLO) => {
     let blob: Blob;
     try {
-      blob = await (await fetch(URL_ORIGINAL_EXEMPLO)).blob();
+      blob = await (await fetch(url)).blob();
     } catch {
       toast.error("Não foi possível carregar a imagem de exemplo.");
       return false;
     }
-    return abrir(new File([blob], "exemplo.png", { type: "image/png" }));
+    const nome = url === URL_ORIGINAL_EXEMPLO ? "exemplo.png" : url.split("/").pop()!.replace("entrada_", "exemplo_");
+    return abrir(new File([blob], nome, { type: "image/png" }));
   }, [abrir]);
 
   const abrirTeste = useCallback(
@@ -143,7 +145,8 @@ export function EditorProvider({ children }: { children: ReactNode }) {
     async (processoId: string) => {
       adicionarFiltro(processoId);
       aplicarQuandoPronto.current = true;
-      if (!arquivo && !(await usarExemplo())) {
+      // sem imagem aberta, usa a mesma entrada do exemplo do guia (a versão com ruído, nos filtros que limpam ruído)
+      if (!arquivo && !(await usarExemplo(entradaDe(processoId).url))) {
         aplicarQuandoPronto.current = false;
         return;
       }

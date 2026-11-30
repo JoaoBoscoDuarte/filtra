@@ -35,7 +35,7 @@ function useAtalhos() {
   const w = useWorkspace();
   const e = useEditor();
   const { abrirArquivo, aplicar, foco, focar, tela, alternarBiblioteca } = e;
-  const podeAplicar = !!w.arquivo && w.filtros.length > 0 && !w.aplicando;
+  const podeAplicar = !!w.arquivo && w.filtros.length > 0 && !w.aplicando && !w.erroSequencia;
   const total = w.resultados.length;
 
   useEffect(() => {
@@ -132,8 +132,8 @@ function Janela() {
       <GaleriaTestes />
 
       {arrastando && (
-        <div className="pointer-events-none absolute inset-2 z-50 grid place-items-center rounded-xl border-2 border-dashed border-primary bg-primary/10 backdrop-blur-sm">
-          <p className="flex items-center gap-2 font-medium"><UploadCloud className="size-5 text-primary" /> Solte para abrir a imagem</p>
+        <div className="pointer-events-none absolute inset-2 z-50 grid place-items-center rounded-xl border-2 border-dashed border-destaque bg-primary/15 backdrop-blur-sm">
+          <p className="flex items-center gap-2 font-medium"><UploadCloud className="size-5 text-destaque" /> Solte para abrir a imagem</p>
         </div>
       )}
     </div>

@@ -20,6 +20,8 @@ export type ProcessoInfo = {
   grupo: string;
   descricao: string;
   tipos: TipoImagem[];
+  /** nomes das imagens devolvidas; com mais de uma, o processo só pode fechar uma sequência */
+  saidas: string[];
   parametros: { properties?: Record<string, ParametroSchema> };
 };
 
@@ -36,7 +38,8 @@ async function erroDe(r: Response): Promise<ApiError> {
     const { detail } = await r.json();
     if (typeof detail === "string") return new ApiError(detail);
     if (Array.isArray(detail) && detail.length) {
-      return new ApiError(detail.map((d: { loc?: unknown[]; msg: string }) => `${d.loc?.at(-1) ?? ""}: ${d.msg}`).join("; "));
+      // o Pydantic prefixa as mensagens de validadores próprios com "Value error, "
+      return new ApiError(detail.map((d: { loc?: unknown[]; msg: string }) => `${d.loc?.at(-1) ?? ""}: ${d.msg.replace(/^Value error, /, "")}`).join("; "));
     }
   } catch {}
   return new ApiError(`Erro ${r.status} ao falar com o servidor.`);
@@ -71,3 +74,11 @@ export async function executarProcesso(id: string, arquivo: File, params: Record
 }
 
 export const urlPng = (b64: string) => `data:image/png;base64,${b64}`;
+
+/** PNG em data URL (resultado de um passo) de volta para arquivo, para virar a entrada do próximo passo. */
+export function arquivoDeDataUrl(url: string, nome: string): File {
+  const bin = atob(url.slice(url.indexOf(",") + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], nome, { type: "image/png" });
+}

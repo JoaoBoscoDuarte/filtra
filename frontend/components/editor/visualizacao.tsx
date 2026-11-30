@@ -32,7 +32,7 @@ export function Img({ src, alt }: { src: string; alt: string }) {
 }
 
 /** Antes/depois com divisória arrastável (mouse, toque ou setas do teclado). */
-export function Comparador({ original, resultado, titulo, largura, altura }: { original: string; resultado: string; titulo: string; largura: number; altura: number }) {
+export function Comparador({ original, resultado, titulo, largura, altura, rotuloOriginal = "Original" }: { original: string; resultado: string; titulo: string; largura: number; altura: number; rotuloOriginal?: string }) {
   const caixa = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(50);
 
@@ -52,12 +52,12 @@ export function Comparador({ original, resultado, titulo, largura, altura }: { o
         }}
         onPointerMove={(e) => e.buttons && moverPara(e.clientX)}
       >
-        <Img src={original} alt="Imagem original" />
+        <Img src={original} alt={rotuloOriginal} />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           <Img src={resultado} alt={`Resultado: ${titulo}`} />
         </div>
         <Etiqueta lado="esquerda">{titulo}</Etiqueta>
-        <Etiqueta lado="direita">Original</Etiqueta>
+        <Etiqueta lado="direita">{rotuloOriginal}</Etiqueta>
         <div className="absolute inset-y-0 w-px bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.3)]" style={{ left: `${pos}%` }}>
           <div
             role="slider"

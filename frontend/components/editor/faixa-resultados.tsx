@@ -21,7 +21,7 @@ function Miniatura({ ativo, onClick, rotulo, legenda, children }: { ativo: boole
       aria-current={ativo ? "true" : undefined}
       className={cn(
         "flex w-36 shrink-0 flex-col gap-1 rounded-lg p-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        ativo ? "bg-primary/10 ring-1 ring-primary" : "hover:bg-muted",
+        ativo ? "bg-primary/20 ring-1 ring-destaque" : "hover:bg-muted",
       )}
     >
       <div className="relative h-24 w-full overflow-hidden rounded-md bg-muted">{children}</div>
@@ -82,11 +82,12 @@ export function FaixaResultados() {
         {w.resultados.length > 0 && <div className="mx-1 h-32 w-px shrink-0 self-center bg-border" />}
 
         {w.resultados.map((r, i) => (
-          <div key={r.uid} className="relative">
+          <div key={r.uid} className="relative flex items-start">
+            {r.cadeia && i > 0 && <span className="mt-10 -mr-0.5 px-0.5 text-sm text-muted-foreground" aria-hidden>→</span>}
             <Miniatura
               ativo={e.foco === i}
               onClick={() => e.focar(i)}
-              rotulo={`${i + 1} · ${r.titulo}`}
+              rotulo={`${r.cadeia ? `Passo ${i + 1}` : i + 1} · ${r.titulo}`}
               legenda={r.status === "ok" ? fmtMs(r.tempoMs) : r.status === "erro" ? "erro" : "processando…"}
             >
               {r.status === "ok" && r.imagens[0] && (
@@ -104,7 +105,7 @@ export function FaixaResultados() {
                 checked={w.selecionados.has(r.uid)}
                 onCheckedChange={() => w.alternarSelecao(r.uid)}
                 aria-label={`Selecionar resultado ${i + 1}`}
-                className="absolute top-2 left-2 bg-background"
+                className={cn("absolute top-2 bg-background", r.cadeia && i > 0 ? "left-6" : "left-2")}
               />
             )}
           </div>
