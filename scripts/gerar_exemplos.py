@@ -35,6 +35,8 @@ entradas = {
     "sal": ruidosa("ruido_sal", densidade=0.08),
     "pimenta": ruidosa("ruido_pimenta", densidade=0.08),
     "gaussiano": ruidosa("ruido_gaussiano", desvio=25),
+    "sal_pimenta_denso": ruidosa("ruido_sal_pimenta", densidade=0.3),
+    "cinza": cv2.cvtColor(original, cv2.COLOR_RGB2GRAY),
     # cinza com tons comprimidos em 90–170: a equalização só aceita cinza e brilha com pouco contraste
     "cinza_baixo_contraste": (
         90 + cv2.cvtColor(original, cv2.COLOR_RGB2GRAY).astype(np.float64) * (80 / 255)
@@ -60,6 +62,11 @@ casos: dict[str, tuple[dict[str, float], str]] = {
     "ruido_pimenta": ({"densidade": 0.08}, "original"),
     "ruido_sal_pimenta": ({"densidade": 0.08}, "original"),
     "equalizacao_histograma": ({}, "cinza_baixo_contraste"),
+    "fatiamento_intensidade": ({"a": 90, "b": 170}, "cinza"),
+    "mediana_adaptativa": ({"janela_maxima": 7}, "sal_pimenta_denso"),
+    "mascara_agucamento": ({"ganho": 1.5, "janela": 5}, "original"),
+    "realce_laplaciano": ({"ganho": 1, "janela": 3}, "original"),
+    "gradiente_sobel": ({"janela": 3}, "original"),
     "passa_baixa_gaussiano": ({"corte": 25}, "original"),
     "passa_alta_gaussiano": ({"corte": 25}, "original"),
     "passa_baixa_butterworth": ({"corte": 25, "ordem": 2}, "original"),

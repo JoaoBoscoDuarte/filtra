@@ -119,6 +119,17 @@ cv2.circle(liso, (128, 128), 70, 180, -1)
 salvar("objeto_sal_pimenta_cinza", processar("ruido_sal_pimenta", liso, densidade=0.1, semente=1))
 salvar("objeto_ruido_gaussiano_cinza", processar("ruido_gaussiano", liso, desvio=25, semente=1))
 
+# 9b. Quadrado: lado de 48 px com intensidade 200 sobre fundo 60, sem ruído. As quatro bordas retas e
+#     os quatro cantos têm resposta exata para Sobel, Laplaciano e máscara de aguçamento.
+quadrado = np.full((96, 96), 60, dtype=np.uint8)
+quadrado[24:72, 24:72] = 200
+salvar("quadrado_bordas_cinza", quadrado)
+
+# 9c. O círculo com ruído sal e pimenta denso (40 % dos pixels): a mediana comum não dá conta.
+salvar(
+    "objeto_sal_pimenta_denso_cinza", processar("ruido_sal_pimenta", liso, densidade=0.4, semente=1)
+)
+
 # 10–14. Variações da foto de exemplo.
 foto, _ = ler_imagem((RAIZ / "exemplo.png").read_bytes())
 foto = cv2.resize(
