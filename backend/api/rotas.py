@@ -31,6 +31,7 @@ class InfoImagem(BaseModel):
 class RespostaProcesso(BaseModel):
     imagens: dict[str, str]  # nome -> PNG em base64
     extras: dict[str, Any]
+    auxiliares: dict[str, str]  # nome -> PNG em base64 (espectro, filtro…)
     tempo_ms: float
 
 
@@ -92,5 +93,8 @@ def executar_processo(
             nome: base64.b64encode(para_png(a)).decode() for nome, a in resultado.imagens.items()
         },
         extras=resultado.extras,
+        auxiliares={
+            nome: base64.b64encode(para_png(a)).decode() for nome, a in resultado.auxiliares.items()
+        },
         tempo_ms=round(resultado.tempo_ms, 3),
     )

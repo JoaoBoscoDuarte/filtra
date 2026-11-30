@@ -105,6 +105,14 @@ for x, lado in [(16, 1), (48, 3), (88, 5), (136, 9)]:
 pq[80, 8:184] = 255
 salvar("pontos_quadrados_cinza", pq)
 
+# 7b. Listras de três frequências (períodos de 32, 8 e 3 px, uma faixa cada), para os filtros
+#     na frequência: o passa-baixa apaga as finas e mantém as largas; o passa-alta faz o contrário.
+x = np.arange(384)
+faixas = [128 + 100 * np.sin(2 * np.pi * x / periodo) for periodo in (32, 8, 3)]
+salvar(
+    "listras_frequencias_cinza", np.rint(np.repeat(np.array(faixas), 64, axis=0)).astype(np.uint8)
+)
+
 # 8–9. O objeto e fundo com ruído, para testar os filtros que limpam ruído.
 liso = np.full((256, 256), 60, dtype=np.uint8)
 cv2.circle(liso, (128, 128), 70, 180, -1)
@@ -121,6 +129,11 @@ salvar("foto_cinza", cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY))
 salvar("foto_escura", (foto.astype(np.float64) * 0.25).astype(np.uint8))
 # lavada: tons comprimidos em 160–255 (gama > 1 devolve o contraste)
 salvar("foto_lavada", (160 + foto.astype(np.float64) * (95 / 255)).astype(np.uint8))
+# cinza com tons comprimidos em 90–170: para a equalização, que só aceita cinza
+salvar(
+    "foto_cinza_baixo_contraste",
+    (90 + cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY).astype(np.float64) * (80 / 255)).astype(np.uint8),
+)
 salvar("foto_sal_pimenta", processar("ruido_sal_pimenta", foto, densidade=0.08, semente=2))
 salvar("foto_ruido_gaussiano", processar("ruido_gaussiano", foto, desvio=25, semente=2))
 

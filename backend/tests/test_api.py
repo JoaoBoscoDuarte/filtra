@@ -42,12 +42,18 @@ def test_lista_processos_com_schema():
         "ruido_sal",
         "ruido_pimenta",
         "ruido_sal_pimenta",
+        "equalizacao_histograma",
+        "passa_baixa_gaussiano",
+        "passa_alta_gaussiano",
+        "passa_baixa_butterworth",
+        "passa_alta_butterworth",
     }
     grupos = list(dict.fromkeys(p["grupo"] for p in r.json()))
     assert grupos == [
         "Decomposição de cores",
         "Transformações de intensidade",
         "Filtros no espaço",
+        "Filtros na frequência",
         "Ruídos",
     ]
     assert por_id["rgb_componentes"]["tipos"] == ["rgb"]

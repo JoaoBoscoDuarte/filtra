@@ -7,6 +7,7 @@ A imagem de entrada é scripts/exemplo.png (recortada em quadrado e reduzida).
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 import core.processos  # noqa: F401
 from core.imagem import ler_png, para_png
@@ -35,6 +36,10 @@ entradas = {
     "sal": ruidosa("ruido_sal", densidade=0.08),
     "pimenta": ruidosa("ruido_pimenta", densidade=0.08),
     "gaussiano": ruidosa("ruido_gaussiano", desvio=25),
+    # cinza com tons comprimidos em 90–170: a equalização só aceita cinza e brilha com pouco contraste
+    "cinza_baixo_contraste": (
+        90 + cv2.cvtColor(original, cv2.COLOR_RGB2GRAY).astype(np.float64) * (80 / 255)
+    ).astype(np.uint8),
 }
 for nome, img in entradas.items():
     if nome != "original":
@@ -55,6 +60,11 @@ casos: dict[str, tuple[dict[str, float], str]] = {
     "ruido_sal": ({"densidade": 0.08}, "original"),
     "ruido_pimenta": ({"densidade": 0.08}, "original"),
     "ruido_sal_pimenta": ({"densidade": 0.08}, "original"),
+    "equalizacao_histograma": ({}, "cinza_baixo_contraste"),
+    "passa_baixa_gaussiano": ({"corte": 25}, "original"),
+    "passa_alta_gaussiano": ({"corte": 25}, "original"),
+    "passa_baixa_butterworth": ({"corte": 25, "ordem": 2}, "original"),
+    "passa_alta_butterworth": ({"corte": 25, "ordem": 2}, "original"),
 }
 for id, (params, entrada) in casos.items():
     p = obter(id)

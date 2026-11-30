@@ -24,7 +24,10 @@ class TipoImagemInvalido(ValueError):
 @dataclass
 class Resultado:
     imagens: dict[str, np.ndarray]
+    # dados para a interface desenhar (ex.: histogramas como listas de 256 contagens)
     extras: dict[str, Any] = field(default_factory=dict)
+    # imagens de apoio (ex.: espectro, filtro H): só para exibir, nunca viram entrada de outro passo
+    auxiliares: dict[str, np.ndarray] = field(default_factory=dict)
     tempo_ms: float = 0.0
 
 
