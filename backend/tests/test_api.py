@@ -47,6 +47,11 @@ def test_lista_processos_com_schema():
         "passa_alta_gaussiano",
         "passa_baixa_butterworth",
         "passa_alta_butterworth",
+        "fatiamento_intensidade",
+        "mediana_adaptativa",
+        "mascara_agucamento",
+        "realce_laplaciano",
+        "gradiente_sobel",
     }
     grupos = list(dict.fromkeys(p["grupo"] for p in r.json()))
     assert grupos == [
@@ -138,3 +143,23 @@ def test_saidas_declaradas_batem_com_as_imagens_devolvidas(imagens):
     por_id = {p["id"]: p for p in client.get("/api/processos").json()}
     assert por_id["rgb_componentes"]["saidas"] == ["R", "G", "B"]
     assert por_id["filtro_mediana"]["saidas"] == ["resultado"]
+
+
+def test_laplaciano_devolve_o_laplaciano_ajustado_como_auxiliar(png):
+    r = client.post("/api/processos/realce_laplaciano", files=arquivo(png("rgb")))
+    corpo = r.json()
+    assert list(corpo["imagens"]) == ["resultado"] and list(corpo["auxiliares"]) == ["laplaciano"]
+
+
+def test_sobel_devolve_gx_e_gy_como_auxiliares(png):
+    r = client.post("/api/processos/gradiente_sobel", files=arquivo(png("cinza")))
+    assert list(r.json()["auxiliares"]) == ["gx", "gy"]
+
+
+def test_fatiamento_com_faixa_invertida_da_422(png):
+    r = client.post(
+        "/api/processos/fatiamento_intensidade",
+        files=arquivo(png("cinza")),
+        data={"params": '{"a": 200, "b": 100}'},
+    )
+    assert r.status_code == 422

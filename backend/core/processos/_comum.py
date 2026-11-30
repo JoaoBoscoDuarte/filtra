@@ -24,6 +24,18 @@ Janela = Annotated[
     AfterValidator(_impar),
 ]
 
+JanelaMaxima = Annotated[
+    int,
+    Field(
+        ge=3,
+        le=31,
+        title="Janela máxima (Smax)",
+        description="Maior vizinhança n × n que o filtro pode usar (ímpar). Começa em 3 × 3 e cresce até aqui.",
+        json_schema_extra={"step": 2},
+    ),
+    AfterValidator(_impar),
+]
+
 Semente = Annotated[
     int,
     Field(
