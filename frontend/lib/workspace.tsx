@@ -96,6 +96,9 @@ export const SIMBOLOS_PARAMETROS: Record<string, string> = {
   desvio: "σ",
   media: "μ",
   proporcao_sal: "proporção de sal",
+  a: "A",
+  b: "B",
+  janela_maxima: "Smax",
 };
 
 const valorRotulo = (v: number | boolean | string) =>

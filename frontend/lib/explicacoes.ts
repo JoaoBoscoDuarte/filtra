@@ -360,6 +360,144 @@ export const explicacoes: Record<string, Explicacao> = {
     paramsExemplo: "D₀ = 25, n = 2, reescalado",
     exemplos: [{ saida: "resultado", rotulo: "Passa-alta" }],
   },
+
+  fatiamento_intensidade: {
+    resumo: "Destaca em branco uma faixa de intensidades e deixa o resto como está ou apaga.",
+    comoFunciona: [
+      "Você escolhe uma faixa [A, B]. Todo pixel cuja intensidade cai dentro dela (inclusive A e B) vira branco (255), o que faz aquela faixa se destacar.",
+      "Os pixels fora da faixa, o fundo, têm duas opções: ficar como estavam (a imagem continua reconhecível, com a faixa em destaque) ou virar preto (o resultado é uma máscara em preto e branco da faixa).",
+      "Em imagens coloridas a regra vale em cada canal separadamente.",
+    ],
+    formula: {
+      expressao: "s = \\begin{cases} 255 & A \\le r \\le B \\\\ r \\ \\text{ou} \\ 0 & \\text{fora da faixa} \\end{cases}",
+      legenda: ["$r$: intensidade original", "$s$: intensidade no resultado", "fora da faixa vale $r$ (fundo preservado) ou $0$ (fundo zerado)"],
+    },
+    parametros: {
+      a: "Menor intensidade destacada.",
+      b: "Maior intensidade destacada. Precisa ser maior ou igual a A.",
+      fundo: "Preservar mantém o resto da imagem; zerar deixa só a faixa em branco sobre preto.",
+    },
+    quandoUsar: [
+      "Realçar uma região de tons parecidos, como um tecido em uma radiografia.",
+      "Isolar objetos cuja intensidade é conhecida, antes de uma limiarização.",
+    ],
+    atencao: "Em RGB a faixa vale para cada canal, então um pixel pode ficar branco em um canal e não nos outros: o resultado tem cores novas. Para destacar só uma região, prefira imagens em cinza.",
+    paramsExemplo: "A = 90, B = 170, fundo preservado",
+    entradaExemplo: { arquivo: "cinza", rotulo: "Em cinza" },
+    exemplos: [{ saida: "resultado", rotulo: "Faixa destacada" }],
+  },
+
+  mediana_adaptativa: {
+    resumo: "Mediana que aumenta a janela onde o ruído é denso e só troca o pixel quando ele parece ruído.",
+    comoFunciona: [
+      "Em cada pixel o filtro começa com uma janela 3 × 3 e olha o menor, a mediana e o maior valor dela. Se a mediana está entre os dois extremos, ela não é um impulso: o filtro passa para o teste do próprio pixel. Se não, a janela cresce (5 × 5, 7 × 7…) até o limite Smax.",
+      "No segundo teste, se o pixel também está entre o menor e o maior valor, ele não é ruído e fica como está. Só se for um extremo ele é trocado pela mediana.",
+      "Resultado: pixels bons ficam intactos (não há o borrão da mediana comum) e áreas com muito ruído ganham janelas grandes.",
+    ],
+    formula: {
+      expressao: "z_{\\min} < z_{\\text{med}} < z_{\\max} \\;\\Rightarrow\\; s = \\begin{cases} z_{xy} & z_{\\min} < z_{xy} < z_{\\max} \\\\ z_{\\text{med}} & \\text{caso contrário} \\end{cases}",
+      legenda: [
+        "$z_{\\min}$, $z_{\\text{med}}$, $z_{\\max}$: menor, mediana e maior valor da janela",
+        "$z_{xy}$: valor do pixel",
+        "se a mediana é um extremo, a janela cresce até $S_{\\max}$; passando disso, vale $z_{\\text{med}}$",
+      ],
+    },
+    parametros: {
+      janela_maxima: "Maior janela que o filtro pode usar. Ruído mais denso pede um Smax maior; ruído leve se resolve em 3 × 3.",
+    },
+    quandoUsar: [
+      "Ruído sal e pimenta denso, em que a mediana 3 × 3 deixa muitos pontos.",
+      "Limpar o ruído sem borrar detalhes que não são ruído.",
+    ],
+    atencao: "Uma linha de 1 px é tratada como impulso (a mediana ao redor é o fundo) e pode sumir. Em ruído leve o resultado é praticamente o da mediana comum.",
+    paramsExemplo: "Smax = 7",
+    entradaExemplo: { arquivo: "sal_pimenta_denso", rotulo: "Com 30 % de sal e pimenta" },
+    exemplos: [{ saida: "resultado", rotulo: "Mediana adaptativa" }],
+  },
+
+  mascara_agucamento: {
+    resumo: "Realça bordas e detalhes somando à imagem o que o borrão removeu.",
+    comoFunciona: [
+      "Primeiro a imagem é borrada com uma gaussiana. Subtraindo o borrão da original sobra a máscara: só os detalhes finos e as bordas, que o borrão apagou.",
+      "A máscara multiplicada pelo ganho k é somada de volta à imagem. Onde não há detalhe a máscara é zero e nada muda; nas bordas, o lado claro fica mais claro e o escuro mais escuro, o que dá a sensação de nitidez.",
+      "Com k = 1 é a máscara de aguçamento; com k maior que 1 é o high-boost.",
+    ],
+    formula: {
+      expressao: "g = f + k\\,(f - \\bar{f})",
+      legenda: [
+        "$f$: imagem original",
+        "$\\bar{f}$: imagem borrada com uma gaussiana",
+        "$f - \\bar{f}$: a máscara (aparece numa aba à parte)",
+        "$k$: ganho",
+      ],
+    },
+    parametros: {
+      ganho: "k = 0 não muda nada; 1 é o aguçamento clássico; acima de 1 exagera.",
+      janela: "Define a escala dos detalhes realçados: janelas pequenas realçam detalhes finos, grandes realçam estruturas maiores.",
+    },
+    quandoUsar: [
+      "Recuperar nitidez em fotos levemente desfocadas.",
+      "Realçar textura antes de uma limiarização ou de uma detecção de bordas.",
+    ],
+    atencao: "Realça o ruído junto com as bordas e cria halos (um contorno claro e outro escuro) em bordas fortes.",
+    paramsExemplo: "k = 1,5, janela 5",
+    exemplos: [{ saida: "resultado", rotulo: "Aguçada" }],
+  },
+
+  realce_laplaciano: {
+    resumo: "Realça bordas subtraindo da imagem o seu Laplaciano, a segunda derivada.",
+    comoFunciona: [
+      "O Laplaciano mede o quanto um pixel difere da média dos vizinhos: é zero em regiões lisas e rampas, e forte onde a intensidade muda de forma brusca, como em bordas e pontos. Em 3 × 3 é a soma dos 8 vizinhos menos 8 vezes o pixel central.",
+      "Como esse núcleo tem o centro negativo, o realce subtrai o Laplaciano da imagem. Perto de uma borda isso empurra o lado claro para cima e o escuro para baixo, e a borda parece mais nítida.",
+      "O Laplaciano puro tem valores negativos e positivos e por isso não dá para exibir direto. Na aba “Laplaciano ajustado” ele é reescalado: o menor valor vira preto e o maior, branco.",
+    ],
+    formula: {
+      expressao: "\\begin{aligned} \\nabla^2 f(x, y) &= \\sum_{\\text{8 vizinhos}} f(i, j) \\; - \\; 8\\, f(x, y) \\\\ g(x, y) &= f(x, y) - c\\, \\nabla^2 f(x, y) \\end{aligned}",
+      legenda: [
+        "$\\nabla^2 f$: o Laplaciano, que cresce com o contraste local",
+        "$c$: ganho; $c = 1$ é o realce clássico",
+        "em janelas maiores o núcleo é escalado para manter a mesma intensidade",
+      ],
+    },
+    parametros: {
+      ganho: "Quanto do Laplaciano é subtraído. 0 não muda nada; valores altos saturam as bordas em preto e branco.",
+      janela: "Tamanho da vizinhança. Janelas maiores comparam o pixel com uma região mais ampla e realçam estruturas maiores.",
+    },
+    quandoUsar: [
+      "Deixar uma imagem mais nítida, realçando bordas em todas as direções.",
+      "Ver onde estão as bordas e os pontos isolados (na aba do Laplaciano ajustado).",
+    ],
+    atencao: "Muito sensível a ruído: a segunda derivada amplifica o granulado. Suavizar antes (média gaussiana) costuma ajudar.",
+    paramsExemplo: "c = 1, janela 3",
+    exemplos: [{ saida: "resultado", rotulo: "Realçada" }],
+  },
+
+  gradiente_sobel: {
+    resumo: "Mostra onde a intensidade muda mais depressa: as bordas aparecem claras sobre fundo escuro.",
+    comoFunciona: [
+      "O operador de Sobel calcula duas derivadas: Gx, que responde a bordas verticais (a intensidade muda na horizontal), e Gy, que responde a bordas horizontais. Cada uma é uma convolução com um núcleo que também suaviza um pouco na direção perpendicular.",
+      "O gradiente é a magnitude das duas juntas: forte onde há borda em qualquer direção e zero em regiões uniformes. O resultado é reescalado para 0–255.",
+      "As abas Gx e Gy mostram cada derivada, com cinza médio onde não há variação.",
+    ],
+    formula: {
+      expressao: "\\begin{aligned} G_x &= \\begin{bmatrix} -1 & 0 & 1 \\\\ -2 & 0 & 2 \\\\ -1 & 0 & 1 \\end{bmatrix} * f, \\qquad G_y = G_x^{\\mathsf{T}} * f \\\\ |\\nabla f| &= \\sqrt{G_x^2 + G_y^2} \\end{aligned}",
+      legenda: [
+        "$*$: convolução com a janela 3 × 3",
+        "$|\\nabla f|$: o gradiente exibido",
+        "janelas maiores usam os núcleos de Sobel ampliados",
+      ],
+    },
+    parametros: {
+      janela: "Com 3 é o Sobel clássico. Janelas maiores suavizam mais e detectam bordas mais largas, ignorando detalhes e ruído finos.",
+    },
+    quandoUsar: [
+      "Detectar bordas e contornos de objetos.",
+      "Etapa de entrada de segmentações baseadas em bordas.",
+    ],
+    atencao: "A escala usa o maior gradiente da imagem: uma borda muito forte deixa as demais escuras. Em RGB cada canal é tratado separadamente.",
+    paramsExemplo: "janela 3",
+    exemplos: [{ saida: "resultado", rotulo: "Gradiente" }],
+  },
 };
 
 export const urlExemplo = (processoId: string, saida: string) => `/exemplos/${processoId}_${saida}.png`;

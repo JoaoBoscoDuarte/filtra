@@ -13,12 +13,24 @@ import { limparNome } from "@/lib/exportar";
 import { cn } from "@/lib/utils";
 import { rotuloParams, useWorkspace } from "@/lib/workspace";
 
-const ROTULOS_APOIO: Record<string, string> = { espectro: "Espectro", filtro: "Filtro H", espectro_filtrado: "Espectro × H" };
+const ROTULOS_APOIO: Record<string, string> = {
+  espectro: "Espectro",
+  filtro: "Filtro H",
+  espectro_filtrado: "Espectro × H",
+  laplaciano: "Laplaciano ajustado",
+  mascara: "Máscara",
+  gx: "Gx",
+  gy: "Gy",
+};
 const rotuloApoio = (nome: string) => ROTULOS_APOIO[nome] ?? limparNome(nome);
 const DESCRICAO_APOIO: Record<string, string> = {
   espectro: "Magnitude da DFT da imagem preenchida, em escala log e centralizada: o centro são as frequências baixas, as bordas as altas.",
   filtro: "H(u, v) na mesma escala do espectro: branco deixa passar (1), preto bloqueia (0).",
   espectro_filtrado: "O espectro multiplicado pelo filtro, que é o que volta para o domínio do espaço.",
+  laplaciano: "O Laplaciano da imagem, ajustado para exibição: o menor valor vira preto e o maior vira branco. Regiões lisas ficam num cinza médio; as bordas aparecem como um par claro e escuro.",
+  mascara: "Os detalhes que o aguçamento soma à imagem (original menos borrada), com cinza médio onde não há detalhe: claro é positivo, escuro é negativo.",
+  gx: "Derivada horizontal de Sobel (Gx): cinza médio onde a imagem não varia na horizontal; claro onde a intensidade aumenta da esquerda para a direita, escuro onde diminui. Realça bordas verticais.",
+  gy: "Derivada vertical de Sobel (Gy), na mesma escala de Gx: realça as bordas horizontais.",
 };
 
 const MODOS: { valor: ModoVisualizacao; rotulo: string }[] = [

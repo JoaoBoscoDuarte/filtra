@@ -16,7 +16,7 @@ export function RoteiroTeste() {
   const [aberto, setAberto] = useState(true);
   if (!imagemTeste || !w.arquivo) return null;
 
-  const testar = (processoId: string, params?: Record<string, number>) => {
+  const testar = (processoId: string, params?: Record<string, number | string>) => {
     w.adicionarFiltro(processoId, params);
   };
 

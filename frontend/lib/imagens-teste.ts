@@ -5,7 +5,7 @@ import { SIMBOLOS_PARAMETROS } from "@/lib/workspace";
  * Imagens de teste em /testes (geradas por `make imagens-teste`). Cada uma diz o que esperar de
  * cada filtro, para conferir na tela se o resultado bate com a teoria.
  */
-export type Observacao = { processoId: string; params?: Record<string, number>; esperado: string };
+export type Observacao = { processoId: string; params?: Record<string, number | string>; esperado: string };
 
 export type CategoriaTeste = "sintetica" | "variacao" | "classica";
 
@@ -37,6 +37,7 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "limiarizacao", params: { k: 128 }, esperado: "Metade esquerda preta e metade direita branca, com a divisa exatamente no meio. Mudar k move a divisa: ela fica na fração k/255 da largura." },
       { processoId: "transformacao_log", esperado: "A rampa clareia rápido no começo: um quarto da largura (r = 64) já vira ≈ 192. A direita quase não muda." },
       { processoId: "transformacao_potencia", params: { gama: 0.5 }, esperado: "Clareia: o ponto r = 64 vira 128. Com γ = 2 escurece: o meio (128) vira 64." },
+      { processoId: "fatiamento_intensidade", params: { a: 64, b: 191, fundo: "zerar" }, esperado: "Uma faixa branca bem no meio, do quarto até três quartos da largura (intensidades 64 a 191), com preto dos dois lados. Com o fundo preservado, os lados continuam em degradê." },
     ],
   },
   {
@@ -51,6 +52,10 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "transformacao_potencia", params: { gama: 2 }, esperado: "O contrário do log: as faixas escuras se fundem no preto e as claras ficam distintas." },
       { processoId: "media_gaussiana", params: { sigma: 3, janela: 19 }, esperado: "As divisas entre faixas viram rampas suaves de ≈ 12 px; o centro de cada faixa mantém o valor." },
       { processoId: "filtro_mediana", params: { janela: 5 }, esperado: "Nada muda: a mediana preserva bordas retas entre regiões uniformes." },
+      { processoId: "fatiamento_intensidade", params: { a: 100, b: 180 }, esperado: "As 5 faixas de 102 a 170 viram branco e as outras 11 ficam como estavam (fundo preservado). Com o fundo zerado, só restam preto e branco." },
+      { processoId: "gradiente_sobel", params: { janela: 3 }, esperado: "15 linhas verticais com o mesmo brilho, uma em cada divisa (todas têm o mesmo salto, de 17 níveis), cada uma com 2 px de largura. O interior das faixas fica preto." },
+      { processoId: "mascara_agucamento", params: { ganho: 1, janela: 5 }, esperado: "Cada divisa ganha um sobressinal: o lado escuro fica mais escuro e o claro mais claro. No meio das faixas nada muda." },
+      { processoId: "mediana_adaptativa", params: { janela_maxima: 7 }, esperado: "Nada muda: bordas retas entre regiões uniformes não são ruído." },
     ],
   },
   {
@@ -107,6 +112,19 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "filtro_minimo", params: { janela: 3 }, esperado: "O ponto e a linha somem e cada quadrado encolhe 1 px por lado: 9 → 7, 5 → 3, 3 → 1." },
       { processoId: "filtro_maximo", params: { janela: 3 }, esperado: "Tudo cresce 1 px por lado: o ponto vira 3 × 3, os quadrados viram 5, 7 e 11 px e a linha fica com 3 px de espessura." },
       { processoId: "media_gaussiana", params: { sigma: 1, janela: 7 }, esperado: "Cada forma vira uma mancha difusa; o ponto de 1 px quase desaparece (fica cinza bem escuro), porque sua energia se espalha pela janela." },
+      { processoId: "mediana_adaptativa", params: { janela_maxima: 3 }, esperado: "Igual à mediana 3 × 3: o ponto de 1 px e a linha somem (são tratados como impulsos) e os quadrados de 3, 5 e 9 px ficam sem os cantos. Os pixels brancos caem de 292 para 103." },
+    ],
+  },
+  {
+    id: "quadrado_bordas_cinza",
+    categoria: "sintetica",
+    nome: "Quadrado com bordas",
+    tipo: "cinza",
+    descricao: "Um quadrado de 48 px com intensidade 200 sobre fundo 60, sem ruído. As bordas retas e os cantos têm resposta exata para Sobel, Laplaciano e aguçamento.",
+    observar: [
+      { processoId: "gradiente_sobel", params: { janela: 3 }, esperado: "Um contorno claro de 2 px de largura nos 4 lados (brilho ≈ 240) e preto no resto. O canto de dentro é o ponto mais forte (255) e o de fora o mais fraco (≈ 85). Nas abas Gx e Gy aparecem só as bordas verticais e só as horizontais." },
+      { processoId: "realce_laplaciano", params: { ganho: 1, janela: 3 }, esperado: "A borda 60 | 200 vira um halo: o lado de fora vai a 0 (preto) e o de dentro a 255 (branco), exagerando o contraste. Com c = 0,1 não satura: ≈ 18 fora e ≈ 242 dentro. Na aba Laplaciano ajustado aparece um par de linhas, claro fora e escuro dentro, sobre cinza médio." },
+      { processoId: "mascara_agucamento", params: { ganho: 1, janela: 5 }, esperado: "Sobressinal nas bordas: o fundo cai para ≈ 16 logo antes da borda e o quadrado sobe para ≈ 244 logo depois. Com k = 3 o fundo chega a 0 e o quadrado a 255. Longe das bordas nada muda; a aba Máscara mostra só os detalhes." },
     ],
   },
   {
@@ -133,6 +151,19 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "filtro_minimo", params: { janela: 3 }, esperado: "O sal some, mas cada ponto de pimenta vira um quadrado preto: cerca de 37 % da imagem fica preta. Mostra por que o mínimo não serve para sal e pimenta." },
       { processoId: "filtro_maximo", params: { janela: 3 }, esperado: "O contrário: a pimenta some e o sal se espalha em quadrados brancos (≈ 37 % da imagem)." },
       { processoId: "media_gaussiana", params: { sigma: 1, janela: 7 }, esperado: "Os impulsos viram manchas cinza borradas em vez de sumir: a média é influenciada pelos valores extremos." },
+      { processoId: "mediana_adaptativa", params: { janela_maxima: 7 }, esperado: "Resultado quase igual ao da mediana 3 × 3 (≈ 0,08 % de pixels errados): com ruído leve a adaptativa não ganha da mediana comum. Veja a versão com ruído denso." },
+    ],
+  },
+  {
+    id: "objeto_sal_pimenta_denso_cinza",
+    categoria: "sintetica",
+    nome: "Objeto com sal e pimenta denso",
+    tipo: "cinza",
+    descricao: "O círculo sobre fundo com 40 % dos pixels virando branco ou preto: é onde a mediana comum começa a falhar.",
+    observar: [
+      { processoId: "filtro_mediana", params: { janela: 3 }, esperado: "Sobram ≈ 4 % de pixels errados: com tanto ruído, a janela 3 × 3 muitas vezes tem impulsos em mais da metade das posições." },
+      { processoId: "mediana_adaptativa", params: { janela_maxima: 7 }, esperado: "Limpa quase tudo: só ≈ 0,3 % dos pixels continuam errados e a borda do círculo fica nítida. A janela só cresce onde o ruído exige." },
+      { processoId: "mediana_adaptativa", params: { janela_maxima: 3 }, esperado: "Com Smax = 3 a janela não pode crescer e o resultado é o da mediana 3 × 3 (≈ 4 % errados): o ganho vem do crescimento da janela." },
     ],
   },
   {
@@ -215,6 +246,10 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "rgb_componentes", esperado: "Fica desabilitado na biblioteca: só funciona com imagens coloridas." },
       { processoId: "ruido_sal_pimenta", params: { densidade: 0.1 }, esperado: "Cerca de 10 % dos pixels viram branco ou preto, metade de cada. Mude a semente para sortear outros pixels." },
       { processoId: "equalizacao_histograma", esperado: "A foto tem média ≈ 114: a equalização clareia um pouco (média ≈ 130) e aumenta o contraste (desvio de ≈ 63 para ≈ 75)." },
+      { processoId: "fatiamento_intensidade", params: { a: 100, b: 180 }, esperado: "As regiões de tons médios, entre 100 e 180, viram branco; o resto continua como estava. Com o fundo zerado, a foto vira uma máscara em preto e branco dessa faixa." },
+      { processoId: "gradiente_sobel", esperado: "Os contornos do desenho aparecem claros sobre fundo escuro; as áreas lisas ficam pretas." },
+      { processoId: "realce_laplaciano", esperado: "A foto fica mais nítida, com contornos mais marcados e leves halos. Na aba Laplaciano ajustado, as bordas aparecem como linhas duplas sobre cinza médio." },
+      { processoId: "mascara_agucamento", params: { ganho: 2, janela: 5 }, esperado: "Contornos e texturas ganham nitidez; com ganhos altos aparecem halos nas bordas mais fortes." },
       { processoId: "ruido_gaussiano", params: { desvio: 25 }, esperado: "Granulado em toda a foto; nas áreas mais claras e mais escuras parte do ruído é cortada em 0 e 255." },
     ],
   },
@@ -297,9 +332,9 @@ export const imagensTeste: ImagemTeste[] = [
 
 
 /** "k = 128", "γ = 0,5"… */
-export const rotuloParamsTeste = (params: Record<string, number>) =>
+export const rotuloParamsTeste = (params: Record<string, number | string>) =>
   Object.entries(params)
-    .map(([k, v]) => `${SIMBOLOS_PARAMETROS[k] ?? k} = ${v.toLocaleString("pt-BR")}`)
+    .map(([k, v]) => `${SIMBOLOS_PARAMETROS[k] ?? k} = ${typeof v === "number" ? v.toLocaleString("pt-BR") : v}`)
     .join(", ");
 
 export const urlTeste = (id: string) => `/testes/${id}.png`;
