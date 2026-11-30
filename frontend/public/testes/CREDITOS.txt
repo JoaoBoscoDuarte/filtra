@@ -1,0 +1,8 @@
+Fotos clássicas copiadas do scikit-image (skimage.data):
+
+classica_cameraman.png: Cameraman. CC0, fotografia de Lav Varshney.
+classica_moedas.png: Moedas gregas de Pompeia. Brooklyn Museum, sem restrições de direitos conhecidas.
+classica_texto.png: Texto em perspectiva. Wikipedia (File:Corner.png), domínio público.
+classica_astronauta.png: Astronauta Eileen Collins. NASA Great Images, domínio público.
+classica_cafe.png: Xícara de café. CC0, fotografia de Rachel Michetti.
+classica_gato.png: Gato Chelsea. CC0, fotografia de Stefan van der Walt.

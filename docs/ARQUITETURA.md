@@ -30,11 +30,16 @@ backend/
     imagens/             # PNGs de teste (cinza e RGB, pequenas)
     test_processos.py
 frontend/
-  app/                   # páginas (App Router)
+  app/                   # App Router: uma única página, o editor
   components/
     ui/                  # componentes do shadcn/ui
-    processos/           # seletor, formulário de parâmetros, visualizador
-  lib/api.ts             # chamadas à API
+    editor/              # janela do editor: menus, biblioteca, canvas, inspetor, resultados, status
+    inicio/              # tela de início com o guia de filtros
+    guia/                # explicação de um filtro (usada no início e no editor)
+  lib/
+    api.ts               # chamadas à API
+    workspace.tsx        # estado da imagem, filtros e resultados
+    explicacoes.ts       # textos didáticos do guia, por id de processo
 ```
 
 ## Contrato de um processo: classe abstrata

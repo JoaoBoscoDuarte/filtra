@@ -1,0 +1,101 @@
+"""Gera as imagens de teste da interface (Arquivo → Imagens de teste).
+
+São imagens sintéticas com resultado esperado conhecido, para conferir se cada filtro faz o que a
+teoria diz, mais variações da foto de exemplo (cinza, escura e lavada).
+O que observar em cada uma está em frontend/lib/imagens-teste.ts.
+
+Uso (na pasta backend/):  PYTHONPATH=. uv run python ../scripts/gerar_imagens_teste.py
+"""
+
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from core.imagem import ler_png, para_png
+
+RAIZ = Path(__file__).resolve().parent
+SAIDA = RAIZ.parent / "frontend" / "public" / "testes"
+SAIDA.mkdir(parents=True, exist_ok=True)
+rng = np.random.default_rng(42)
+
+
+def salvar(nome: str, img: np.ndarray) -> None:
+    assert img.dtype == np.uint8 and img.ndim in (2, 3)
+    (SAIDA / f"{nome}.png").write_bytes(para_png(img))
+
+
+# 1. Rampa: cada coluna x tem intensidade x (0 a 255), repetida em altura.
+#    Limiarização com k deixa preto exatamente até a coluna k.
+rampa = np.tile(np.arange(256, dtype=np.uint8), (64, 1))
+salvar("rampa_cinza", cv2.resize(rampa, (512, 128), interpolation=cv2.INTER_NEAREST))
+
+# 2. Degraus: 16 faixas de 0 a 255 de 17 em 17, fáceis de ler.
+degraus = np.repeat(np.arange(16, dtype=np.uint8) * 17, 32)
+salvar("degraus_cinza", np.tile(degraus, (96, 1)))
+
+# 3. Barras de cor: branco, amarelo, ciano, verde, magenta, vermelho, azul e preto (cores puras).
+cores = [
+    (255, 255, 255),
+    (255, 255, 0),
+    (0, 255, 255),
+    (0, 255, 0),
+    (255, 0, 255),
+    (255, 0, 0),
+    (0, 0, 255),
+    (0, 0, 0),
+]
+barras = np.zeros((160, 8 * 64, 3), dtype=np.uint8)
+for i, c in enumerate(cores):
+    barras[:, i * 64 : (i + 1) * 64] = c
+salvar("barras_cor", barras)
+
+# 4. Roda de cores: matiz varia com o ângulo, saturação com o raio, valor sempre máximo.
+n = 384
+y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2
+raio = np.hypot(x, y) / (n / 2)
+angulo = (np.degrees(np.arctan2(-y, x)) % 360) / 2  # 0–179, escala do OpenCV
+hsv = np.dstack([angulo, np.clip(raio, 0, 1) * 255, np.full_like(raio, 255)]).astype(np.uint8)
+roda = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+roda[raio > 1] = 255  # fundo branco fora do círculo
+salvar("roda_cores", roda)
+
+# 5. Objeto e fundo: círculo claro (~180) sobre fundo escuro (~60), com ruído leve.
+#    O histograma tem dois picos; qualquer k entre eles separa os dois.
+obj = np.full((256, 256), 60, dtype=np.float64)
+cv2.circle(obj, (128, 128), 70, 180, -1)
+obj += rng.normal(0, 12, obj.shape)
+salvar("objeto_fundo_cinza", np.clip(obj, 0, 255).astype(np.uint8))
+
+# 6. Documento com iluminação desigual: texto escuro sobre papel que escurece da esquerda para a
+#    direita. Mostra o limite da limiarização global: nenhum k único funciona na folha inteira.
+doc = np.tile(np.linspace(240, 60, 480), (240, 1))
+mascara = np.zeros(doc.shape, dtype=np.uint8)
+for i, linha in enumerate(
+    [
+        "Processamento digital",
+        "de imagens: um limiar",
+        "global falha quando a",
+        "luz nao e uniforme.",
+    ]
+):
+    cv2.putText(
+        mascara, linha, (16, 50 + i * 52), cv2.FONT_HERSHEY_SIMPLEX, 1.0, 255, 2, cv2.LINE_AA
+    )
+texto = mascara / 255
+# a tinta recebe a mesma luz que o papel: o texto à esquerda (~95) fica mais claro que o papel à direita (~60)
+doc = doc * (1 - 0.6 * texto) + rng.normal(0, 4, doc.shape)
+salvar("documento_cinza", np.clip(doc, 0, 255).astype(np.uint8))
+
+# 7–9. Variações da foto de exemplo.
+foto, _ = ler_png((RAIZ / "exemplo.png").read_bytes())
+lado = min(foto.shape[:2])
+oy, ox = (foto.shape[0] - lado) // 2, (foto.shape[1] - lado) // 2
+foto = cv2.resize(foto[oy : oy + lado, ox : ox + lado], (384, 384), interpolation=cv2.INTER_AREA)
+salvar("foto_cinza", cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY))
+# escura: tons comprimidos em 0–64 (log e gama < 1 devem recuperar os detalhes)
+salvar("foto_escura", (foto.astype(np.float64) * 0.25).astype(np.uint8))
+# lavada: tons comprimidos em 160–255 (gama > 1 devolve o contraste)
+salvar("foto_lavada", (160 + foto.astype(np.float64) * (95 / 255)).astype(np.uint8))
+
+print(*sorted(f.name for f in SAIDA.iterdir()), sep="\n")

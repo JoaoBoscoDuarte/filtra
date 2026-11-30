@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // as antigas telas /app/* agora são o editor em /
+    return [{ source: "/app/:path*", destination: "/", permanent: false }];
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API}/api/:path*` }];
   },

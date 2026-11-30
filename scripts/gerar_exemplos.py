@@ -1,4 +1,4 @@
-"""Gera as imagens de exemplo da home usando o próprio core do filtra.
+"""Gera as imagens de exemplo (a original é aberta em Arquivo → Abrir imagem de exemplo) usando o próprio core do filtra.
 
 Uso (na pasta backend/):  PYTHONPATH=. uv run python ../scripts/gerar_exemplos.py
 A imagem de entrada é scripts/exemplo.png (recortada em quadrado e reduzida).

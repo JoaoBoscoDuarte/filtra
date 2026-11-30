@@ -35,7 +35,7 @@ type Ctx = {
   previewUrl: string | null;
   info: InfoImagem | null;
   carregandoImagem: boolean;
-  definirArquivo: (f: File) => Promise<void>;
+  definirArquivo: (f: File) => Promise<boolean>;
   removerImagem: () => void;
 
   processos: ProcessoInfo[] | null;
@@ -43,7 +43,7 @@ type Ctx = {
   recarregarProcessos: () => void;
 
   filtros: Filtro[];
-  adicionarFiltro: (processoId: string) => void;
+  adicionarFiltro: (processoId: string, params?: Filtro["params"]) => void;
   removerFiltro: (uid: string) => void;
   duplicarFiltro: (uid: string) => void;
   alterarParam: (uid: string, chave: string, valor: number | boolean | string) => void;
@@ -124,7 +124,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     async (f: File) => {
       if (!/\.png$/i.test(f.name) && f.type !== "image/png") {
         toast.error("Só arquivos .png são aceitos.");
-        return;
+        return false;
       }
       setCarregandoImagem(true);
       try {
@@ -145,8 +145,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           setFiltros(restantes);
           toast.info(`Removidos por não servirem para imagem ${novaInfo.tipo === "cinza" ? "cinza" : "RGB"}: ${[...new Set(nomes)].join(", ")}.`);
         }
+        return true;
       } catch (e) {
         toast.error(e instanceof ApiError ? e.message : "Não foi possível abrir a imagem.");
+        return false;
       } finally {
         setCarregandoImagem(false);
       }
@@ -155,10 +157,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   );
 
   const adicionarFiltro = useCallback(
-    (processoId: string) => {
+    (processoId: string, params?: Filtro["params"]) => {
       const p = processos?.find((x) => x.id === processoId);
       if (!p) return;
-      setFiltros((f) => [...f, { uid: crypto.randomUUID(), processoId, params: paramsPadrao(p) }]);
+      setFiltros((f) => [...f, { uid: crypto.randomUUID(), processoId, params: { ...paramsPadrao(p), ...params } }]);
     },
     [processos],
   );

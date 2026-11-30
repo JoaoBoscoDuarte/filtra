@@ -14,7 +14,7 @@ make setup   # instala backend (uv) e frontend (pnpm)
 make dev     # API em :8000 e interface em http://localhost:3000
 ```
 
-Outros comandos: `make test` (pytest), `make lint` (ruff, mypy, eslint, tsc), `make exemplos` (regera as imagens da home).
+Outros comandos: `make test` (pytest), `make lint` (ruff, mypy, eslint, tsc), `make exemplos` (regera as imagens de exemplo), `make imagens-teste` (regera as imagens de teste, abertas em Arquivo → Imagens de teste).
 
 ## Como usar
 
@@ -24,4 +24,4 @@ Outros comandos: `make test` (pytest), `make lint` (ruff, mypy, eslint, tsc), `m
 
 ## Filtros disponíveis
 
-Componentes RGB, componentes HSV, limiarização, transformação logarítmica e transformação de potência. Os demais estão listados na home como "em breve".
+Componentes RGB, componentes HSV, limiarização, transformação logarítmica e transformação de potência. Os demais ainda não estão implementados (veja [docs/CHECKLIST.md](docs/CHECKLIST.md)).
