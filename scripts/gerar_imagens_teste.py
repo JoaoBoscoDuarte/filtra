@@ -121,9 +121,9 @@ salvar("objeto_ruido_gaussiano_cinza", processar("ruido_gaussiano", liso, desvio
 
 # 10–14. Variações da foto de exemplo.
 foto, _ = ler_imagem((RAIZ / "exemplo.png").read_bytes())
-lado = min(foto.shape[:2])
-oy, ox = (foto.shape[0] - lado) // 2, (foto.shape[1] - lado) // 2
-foto = cv2.resize(foto[oy : oy + lado, ox : ox + lado], (384, 384), interpolation=cv2.INTER_AREA)
+foto = cv2.resize(
+    foto, (512, round(foto.shape[0] * 512 / foto.shape[1])), interpolation=cv2.INTER_AREA
+)
 salvar("foto_cinza", cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY))
 # escura: tons comprimidos em 0–64 (log e gama < 1 devem recuperar os detalhes)
 salvar("foto_escura", (foto.astype(np.float64) * 0.25).astype(np.uint8))

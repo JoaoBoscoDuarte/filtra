@@ -155,7 +155,7 @@ export const imagensTeste: ImagemTeste[] = [
     tipo: "rgb",
     descricao: "A foto de exemplo com os tons comprimidos em 0–63.",
     observar: [
-      { processoId: "transformacao_log", esperado: "A foto reaparece com brilho próximo do normal: a média sobe de ≈ 39 para ≈ 156." },
+      { processoId: "transformacao_log", esperado: "A foto reaparece com brilho próximo do normal: a média sobe de ≈ 32 para ≈ 145." },
       { processoId: "transformacao_potencia", params: { gama: 0.4 }, esperado: "Também recupera a foto, mas de forma mais suave que o log." },
     ],
   },
@@ -164,9 +164,9 @@ export const imagensTeste: ImagemTeste[] = [
     categoria: "variacao",
     nome: "Foto lavada",
     tipo: "rgb",
-    descricao: "A foto de exemplo com os tons comprimidos em 160–255, sem contraste.",
+    descricao: "A foto de exemplo com os tons comprimidos em 160–254, sem contraste.",
     observar: [
-      { processoId: "transformacao_potencia", params: { gama: 3 }, esperado: "O contraste volta: os tons passam a ir de ≈ 63 a 255." },
+      { processoId: "transformacao_potencia", params: { gama: 3 }, esperado: "O contraste volta: os tons passam a ir de ≈ 63 a 252." },
       { processoId: "transformacao_log", esperado: "Piora: comprime ainda mais os tons claros." },
     ],
   },
@@ -175,9 +175,9 @@ export const imagensTeste: ImagemTeste[] = [
     categoria: "variacao",
     nome: "Foto cinza com pouco contraste",
     tipo: "cinza",
-    descricao: "A foto de exemplo em cinza com os tons comprimidos em ≈ 100–170. O histograma ocupa só uma faixa estreita.",
+    descricao: "A foto de exemplo em cinza com os tons comprimidos em ≈ 91–164. O histograma ocupa só uma faixa estreita.",
     observar: [
-      { processoId: "equalizacao_histograma", esperado: "O contraste volta: os tons passam a ir de 0 a 255. No painel, o histograma original é um morro estreito no meio e o equalizado se espalha pela faixa toda, mas com vãos: os 70 níveis usados viram 48, espaçados." },
+      { processoId: "equalizacao_histograma", esperado: "O contraste volta: os tons passam a ir de ≈ 6 a 255. No painel, o histograma original ocupa só uma faixa estreita e o equalizado se espalha pela faixa toda, mas com vãos: os 74 níveis usados viram 68, espaçados." },
       { processoId: "transformacao_potencia", params: { gama: 2 }, esperado: "Escurece, mas não recupera o contraste como a equalização, porque a faixa continua estreita." },
     ],
   },
@@ -188,7 +188,7 @@ export const imagensTeste: ImagemTeste[] = [
     tipo: "rgb",
     descricao: "A foto de exemplo com 8 % dos pixels virando branco ou preto nos três canais.",
     observar: [
-      { processoId: "filtro_mediana", params: { janela: 3 }, esperado: "Os pontos somem: de 8 % de pixels branco ou preto puros sobra ≈ 0,01 %. Contornos e cores continuam nítidos." },
+      { processoId: "filtro_mediana", params: { janela: 3 }, esperado: "Os pontos somem: de ≈ 9 % de pixels branco ou preto puros sobra ≈ 1 %: são os pretos e brancos que já existiam na foto, como os contornos. Contornos e cores continuam nítidos." },
       { processoId: "media_gaussiana", params: { sigma: 1, janela: 5 }, esperado: "Os pontos viram manchinhas claras e escuras borradas, e a foto inteira perde nitidez." },
       { processoId: "filtro_minimo", params: { janela: 3 }, esperado: "O sal some e a pimenta se espalha em quadradinhos pretos." },
     ],
@@ -214,8 +214,8 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "limiarizacao", esperado: "Silhueta em preto e branco; mude k para ver quais regiões entram ou saem." },
       { processoId: "rgb_componentes", esperado: "Fica desabilitado na biblioteca: só funciona com imagens coloridas." },
       { processoId: "ruido_sal_pimenta", params: { densidade: 0.1 }, esperado: "Cerca de 10 % dos pixels viram branco ou preto, metade de cada. Mude a semente para sortear outros pixels." },
-      { processoId: "equalizacao_histograma", esperado: "A foto é clara (média ≈ 175): a equalização escurece (média ≈ 133) e aumenta o contraste (desvio de ≈ 28 para ≈ 74)." },
-      { processoId: "ruido_gaussiano", params: { desvio: 25 }, esperado: "Granulado em toda a foto; nas áreas quase brancas parte do ruído é cortada em 255." },
+      { processoId: "equalizacao_histograma", esperado: "A foto tem média ≈ 114: a equalização clareia um pouco (média ≈ 130) e aumenta o contraste (desvio de ≈ 63 para ≈ 75)." },
+      { processoId: "ruido_gaussiano", params: { desvio: 25 }, esperado: "Granulado em toda a foto; nas áreas mais claras e mais escuras parte do ruído é cortada em 0 e 255." },
     ],
   },
   {

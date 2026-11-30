@@ -1,7 +1,7 @@
 """Gera as imagens de exemplo (a original é aberta em Arquivo → Abrir imagem de exemplo) usando o próprio core do filtra.
 
 Uso (na pasta backend/):  PYTHONPATH=. uv run python ../scripts/gerar_exemplos.py
-A imagem de entrada é scripts/exemplo.png (recortada em quadrado e reduzida).
+A imagem de entrada é scripts/exemplo.png, reduzida para 512 px de largura (mantém a proporção).
 """
 
 from pathlib import Path
@@ -17,9 +17,8 @@ SAIDA = Path(__file__).resolve().parent.parent / "frontend" / "public" / "exempl
 SAIDA.mkdir(parents=True, exist_ok=True)
 
 fonte, _ = ler_imagem((Path(__file__).parent / "exemplo.png").read_bytes())
-lado = min(fonte.shape[:2])
-y, x = (fonte.shape[0] - lado) // 2, (fonte.shape[1] - lado) // 2
-original = cv2.resize(fonte[y : y + lado, x : x + lado], (384, 384), interpolation=cv2.INTER_AREA)
+altura = round(fonte.shape[0] * 512 / fonte.shape[1])
+original = cv2.resize(fonte, (512, altura), interpolation=cv2.INTER_AREA)
 (SAIDA / "original.png").write_bytes(para_png(original))
 
 
