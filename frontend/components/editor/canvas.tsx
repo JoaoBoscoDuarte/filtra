@@ -4,6 +4,7 @@ import { AlertCircle, BookOpen, FlaskConical, Download, FolderOpen, ImagePlus, L
 import type { ReactNode } from "react";
 
 import { useEditor, type ModoVisualizacao } from "@/components/editor/editor-context";
+import { PainelHistogramas, temHistogramas } from "@/components/editor/histogramas";
 import { Comparador, Encaixe, Etiqueta, Img } from "@/components/editor/visualizacao";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
@@ -11,6 +12,14 @@ import { useAtalho } from "@/lib/atalho";
 import { limparNome } from "@/lib/exportar";
 import { cn } from "@/lib/utils";
 import { rotuloParams, useWorkspace } from "@/lib/workspace";
+
+const ROTULOS_APOIO: Record<string, string> = { espectro: "Espectro", filtro: "Filtro H", espectro_filtrado: "Espectro × H" };
+const rotuloApoio = (nome: string) => ROTULOS_APOIO[nome] ?? limparNome(nome);
+const DESCRICAO_APOIO: Record<string, string> = {
+  espectro: "Magnitude da DFT da imagem preenchida, em escala log e centralizada: o centro são as frequências baixas, as bordas as altas.",
+  filtro: "H(u, v) na mesma escala do espectro: branco deixa passar (1), preto bloqueia (0).",
+  espectro_filtrado: "O espectro multiplicado pelo filtro, que é o que volta para o domínio do espaço.",
+};
 
 const MODOS: { valor: ModoVisualizacao; rotulo: string }[] = [
   { valor: "comparar", rotulo: "Comparar" },
@@ -57,8 +66,13 @@ export function Canvas() {
 
   if (!arquivo || !previewUrl || !info) return <Vazio />;
 
-  const imagem = r?.status === "ok" ? r.imagens[e.canal] : undefined;
+  // abas: as imagens do resultado (canais) e depois as de apoio (espectro, filtro…)
+  const abas = r?.status === "ok" ? [...r.imagens.map((im) => ({ ...im, apoio: false })), ...r.auxiliares.map((im) => ({ ...im, apoio: true }))] : [];
+  const aba = abas[e.canal];
+  const imagem = aba && !aba.apoio ? aba : undefined;
+  const apoio = aba?.apoio ? aba : undefined;
   const titulo = r ? `${r.titulo}${r.imagens.length > 1 && imagem ? ` · ${limparNome(imagem.nome)}` : ""}` : "Original";
+  const histogramas = r?.status === "ok" && temHistogramas(r.extras) ? r.extras : null;
 
   let corpo: ReactNode;
   if (!r) {
@@ -75,6 +89,17 @@ export function Canvas() {
           <span className="flex items-center gap-2 text-xs font-medium"><Loader2 className="size-4 animate-spin" /> Processando {r.titulo}…</span>
         </div>
       </Encaixe>
+    );
+  } else if (apoio) {
+    // imagem de apoio (espectro, filtro): não faz sentido comparar com a original
+    corpo = (
+      <div className="flex size-full flex-col gap-2">
+        <Encaixe largura={info.largura} altura={info.altura}>
+          <Img src={apoio.url} alt={rotuloApoio(apoio.nome)} />
+          <Etiqueta lado="esquerda">{rotuloApoio(apoio.nome)}</Etiqueta>
+        </Encaixe>
+        <p className="shrink-0 text-center text-xs text-pretty text-muted-foreground">{DESCRICAO_APOIO[apoio.nome] ?? ""}</p>
+      </div>
     );
   } else if (r.status === "erro" || !imagem) {
     corpo = (
@@ -124,17 +149,22 @@ export function Canvas() {
           )}
         </div>
 
-        {r?.status === "ok" && r.imagens.length > 1 && (
-          <div role="tablist" aria-label="Canal" className="flex rounded-md border p-0.5">
-            {r.imagens.map((im, i) => (
+        {abas.length > 1 && (
+          <div role="tablist" aria-label="Imagem exibida" className="flex rounded-md border p-0.5">
+            {abas.map((a, i) => (
               <button
-                key={im.nome}
+                key={a.nome}
                 role="tab"
                 aria-selected={i === e.canal}
                 onClick={() => e.setCanal(i)}
-                className={cn("rounded px-2.5 py-1 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50", i === e.canal ? "bg-muted" : "text-muted-foreground hover:text-foreground")}
+                title={a.apoio ? DESCRICAO_APOIO[a.nome] : undefined}
+                className={cn(
+                  "rounded px-2.5 py-1 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                  a.apoio && i === r!.imagens.length && "ml-1 border-l pl-3",
+                  i === e.canal ? "bg-muted" : "text-muted-foreground hover:text-foreground",
+                )}
               >
-                {limparNome(im.nome)}
+                {a.apoio ? rotuloApoio(a.nome) : r!.imagens.length > 1 ? limparNome(a.nome) : "Resultado"}
               </button>
             ))}
           </div>
@@ -164,7 +194,14 @@ export function Canvas() {
           </>
         )}
       </div>
-      <div className="min-h-0 flex-1 bg-muted/40 p-4 sm:p-6">{corpo}</div>
+      <div className="flex min-h-0 flex-1">
+        <div className="min-w-0 flex-1 bg-muted/40 p-4 sm:p-6">{corpo}</div>
+        {histogramas && (
+          <aside aria-label="Informações do resultado" className="w-80 shrink-0 overflow-y-auto border-l bg-background p-4">
+            <PainelHistogramas extras={histogramas} />
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

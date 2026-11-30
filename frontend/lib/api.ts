@@ -28,6 +28,7 @@ export type ProcessoInfo = {
 export type RespostaProcesso = {
   imagens: Record<string, string>; // nome -> PNG em base64
   extras: Record<string, unknown>;
+  auxiliares: Record<string, string>; // imagens de apoio (espectro, filtro): só para exibir
   tempo_ms: number;
 };
 

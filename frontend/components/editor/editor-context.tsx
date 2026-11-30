@@ -76,7 +76,8 @@ export function EditorProvider({ children }: { children: ReactNode }) {
   // índices fora da lista atual (ex.: depois de trocar a imagem) voltam para a original
   const foco = focoBruto < resultados.length ? focoBruto : -1;
   const resultadoEmFoco = foco >= 0 ? resultados[foco] : null;
-  const canal = resultadoEmFoco && canalBruto < resultadoEmFoco.imagens.length ? canalBruto : 0;
+  // "canal" percorre as imagens do resultado e depois as auxiliares (espectro, filtro…)
+  const canal = resultadoEmFoco && canalBruto < resultadoEmFoco.imagens.length + resultadoEmFoco.auxiliares.length ? canalBruto : 0;
 
   const focar = useCallback((i: number) => {
     setFoco(i);

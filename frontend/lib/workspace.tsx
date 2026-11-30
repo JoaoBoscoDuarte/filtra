@@ -31,6 +31,10 @@ export type Resultado = {
   /** em sequência: nomes dos passos até este, inclusive (ex.: ["Ruído sal", "Mediana"]) */
   cadeia?: string[];
   imagens: ImagemResultado[];
+  /** imagens de apoio (espectro, filtro H…): exibidas, mas nunca viram entrada de outro passo */
+  auxiliares: ImagemResultado[];
+  /** dados extras do processo (ex.: histogramas da equalização) */
+  extras: Record<string, unknown>;
   tempoMs?: number; // processamento no servidor
   totalMs?: number; // ida e volta + decodificação (rede + renderização)
   erro?: string;
@@ -83,8 +87,22 @@ export const paramsPadrao = (p: ProcessoInfo): Filtro["params"] =>
       .map(([k, s]) => [k, s.default as number | boolean | string]),
   );
 
+/** Símbolo de cada parâmetro como no livro (D₀, γ, σ…), para rótulos curtos. */
+export const SIMBOLOS_PARAMETROS: Record<string, string> = {
+  gama: "γ",
+  corte: "D₀",
+  ordem: "n",
+  sigma: "σ",
+  desvio: "σ",
+  media: "μ",
+  proporcao_sal: "proporção de sal",
+};
+
+const valorRotulo = (v: number | boolean | string) =>
+  typeof v === "number" ? Number(v.toFixed(3)).toLocaleString("pt-BR") : typeof v === "boolean" ? (v ? "sim" : "não") : v;
+
 export const rotuloParams = (params: Filtro["params"]) =>
-  Object.entries(params).map(([k, v]) => `${k} = ${typeof v === "number" ? Number(v.toFixed(3)) : String(v)}`);
+  Object.entries(params).map(([k, v]) => `${SIMBOLOS_PARAMETROS[k] ?? k} = ${valorRotulo(v)}`);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [arquivo, setArquivo] = useState<File | null>(null);
@@ -233,6 +251,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       params: { ...fi.params },
       status: "carregando",
       imagens: [],
+      auxiliares: [],
+      extras: {},
       cadeia: sequencia ? lote.slice(0, i + 1).map((x) => x.p.nome) : undefined,
     }));
     setResultados(iniciais);
@@ -247,7 +267,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       try {
         const r = await executarProcesso(res.processoId, entrada, res.params);
         const imagens = Object.entries(r.imagens).map(([nome, b64]) => ({ nome, url: urlPng(b64) }));
-        atualizar(res.uid, { status: "ok", imagens, tempoMs: r.tempo_ms, totalMs: performance.now() - inicio });
+        const auxiliares = Object.entries(r.auxiliares ?? {}).map(([nome, b64]) => ({ nome, url: urlPng(b64) }));
+        atualizar(res.uid, { status: "ok", imagens, auxiliares, extras: r.extras ?? {}, tempoMs: r.tempo_ms, totalMs: performance.now() - inicio });
         return imagens;
       } catch (e) {
         atualizar(res.uid, { status: "erro", erro: e instanceof Error ? e.message : "Erro desconhecido." });

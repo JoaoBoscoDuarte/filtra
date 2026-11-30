@@ -266,6 +266,100 @@ export const explicacoes: Record<string, Explicacao> = {
     paramsExemplo: "densidade 0,08, proporção 0,5",
     exemplos: [{ saida: "resultado", rotulo: "Com sal e pimenta" }],
   },
+
+  equalizacao_histograma: {
+    resumo: "Redistribui os tons para usar toda a faixa 0–255: aumenta o contraste automaticamente.",
+    comoFunciona: [
+      "O histograma conta quantos pixels há em cada nível de cinza. Numa imagem com pouco contraste, os pixels se amontoam numa faixa estreita.",
+      "A equalização usa como transformação a distribuição acumulada: cada nível r vira 255 vezes a fração de pixels com nível até r. Faixas com muitos pixels são esticadas e faixas vazias encolhem, e o histograma resultante fica aproximadamente plano.",
+    ],
+    formula: {
+      expressao: "s_k = (L − 1) · Σ_{j=0..k} n_j / MN",
+      legenda: ["n_j: número de pixels com nível j", "MN: total de pixels", "L − 1 = 255"],
+    },
+    quandoUsar: [
+      "Imagens escuras, claras demais ou lavadas, com o histograma concentrado numa faixa.",
+      "Realçar detalhes antes de inspecionar a imagem visualmente.",
+    ],
+    atencao: "Só funciona em imagens cinza (desabilitada para RGB). O histograma final não fica perfeitamente plano: níveis com muitos pixels não podem ser divididos, então aparecem picos com vãos entre eles. Também realça ruído em áreas lisas.",
+    entradaExemplo: { arquivo: "cinza_baixo_contraste", rotulo: "Pouco contraste" },
+    exemplos: [{ saida: "resultado", rotulo: "Equalizada" }],
+  },
+
+  passa_baixa_gaussiano: {
+    resumo: "Suaviza no domínio da frequência: deixa passar as frequências baixas e atenua as altas.",
+    comoFunciona: [
+      "A imagem é levada ao domínio da frequência pela DFT. No espectro centralizado, o centro guarda as variações lentas (regiões lisas) e as bordas guardam as variações rápidas (bordas, texturas e ruído).",
+      "O filtro multiplica o espectro por uma gaussiana centrada na origem: perto do centro vale quase 1, longe vale quase 0. Ao voltar para o espaço, sobra a imagem suavizada.",
+      "A gaussiana não tem um corte abrupto, por isso não produz os anéis (ringing) do filtro ideal.",
+    ],
+    formula: {
+      expressao: "H(u, v) = e^(−D²(u, v) / 2D₀²)",
+      legenda: ["D(u, v): distância ao centro do espectro", "D₀: frequência de corte; em D = D₀, H ≈ 0,607"],
+    },
+    parametros: {
+      corte: "Quanto menor o D₀, mais frequências são cortadas e mais borrada fica a imagem.",
+    },
+    quandoUsar: ["Suavizar e reduzir ruído de alta frequência.", "Entender o efeito de cada faixa de frequência (compare com o espectro nas abas)."],
+    atencao: "A imagem é preenchida até o dobro do tamanho antes da DFT (como pede o livro). Use as abas Espectro, Filtro H e Espectro × H para ver o que acontece na frequência.",
+    paramsExemplo: "D₀ = 25",
+    exemplos: [{ saida: "resultado", rotulo: "Passa-baixa" }],
+  },
+
+  passa_alta_gaussiano: {
+    resumo: "Realça bordas no domínio da frequência: remove as frequências baixas e deixa as altas.",
+    comoFunciona: [
+      "É o complemento do passa-baixa: H = 1 − gaussiana. O centro do espectro (incluindo a média da imagem, em D = 0) é zerado, e só as variações rápidas passam.",
+      "Como a média some, o resultado oscila em torno de zero, com valores negativos. Por isso a opção de reescalar: regiões lisas viram cinza-médio e as bordas ficam claras ou escuras.",
+    ],
+    formula: { expressao: "H(u, v) = 1 − e^(−D²(u, v) / 2D₀²)", legenda: ["D₀: frequência de corte; acima dela quase tudo passa"] },
+    parametros: {
+      corte: "Quanto maior o D₀, mais frequências são removidas e mais finas ficam as bordas que sobram.",
+      reescalar: "Ligado, o resultado é esticado para 0–255 e as bordas ficam visíveis. Desligado, os negativos viram 0 e a imagem fica quase preta.",
+    },
+    quandoUsar: ["Destacar bordas e detalhes finos.", "Base para realce: somar o passa-alta à original aguça a imagem."],
+    paramsExemplo: "D₀ = 25, reescalado",
+    exemplos: [{ saida: "resultado", rotulo: "Passa-alta" }],
+  },
+
+  passa_baixa_butterworth: {
+    resumo: "Passa-baixa com transição ajustável: a ordem n vai de suave (gaussiano) a abrupta (ideal).",
+    comoFunciona: [
+      "Assim como o gaussiano, deixa passar as frequências perto do centro e atenua as distantes, mas a forma da transição depende da ordem n.",
+      "Com n = 1 a transição é bem suave e não há anéis. Conforme n cresce o corte fica abrupto, perto do filtro ideal, e aparecem anéis (ringing): numa borda de 0 a 200, o sobressinal é ≈ 7 níveis com n = 2 e ≈ 15 com n = 5.",
+    ],
+    formula: {
+      expressao: "H(u, v) = 1 / (1 + (D(u, v) / D₀)^2n)",
+      legenda: ["D₀: frequência de corte; em D = D₀, H = 0,5 para qualquer n", "n: ordem do filtro"],
+    },
+    parametros: {
+      corte: "Quanto menor o D₀, mais borrada a imagem.",
+      ordem: "Ordem 1: sem anéis. Ordem 2: anéis leves, quase imperceptíveis. Ordem 5 ou mais: corte quase ideal e anéis visíveis perto das bordas.",
+    },
+    quandoUsar: ["Suavizar com controle de quão abrupto é o corte.", "Mostrar a diferença entre corte suave e abrupto (compare n = 1 e n = 10)."],
+    paramsExemplo: "D₀ = 25, n = 2",
+    exemplos: [{ saida: "resultado", rotulo: "Passa-baixa" }],
+  },
+
+  passa_alta_butterworth: {
+    resumo: "Passa-alta com transição ajustável pela ordem n: realça bordas.",
+    comoFunciona: [
+      "É o complemento do passa-baixa de Butterworth: zera o centro do espectro e deixa passar o que está longe dele.",
+      "A ordem controla a transição; ordens altas aproximam o filtro ideal e podem gerar anéis em volta das bordas.",
+    ],
+    formula: {
+      expressao: "H(u, v) = 1 / (1 + (D₀ / D(u, v))^2n)",
+      legenda: ["D₀: frequência de corte; em D = D₀, H = 0,5", "no centro (D = 0), H = 0"],
+    },
+    parametros: {
+      corte: "Quanto maior o D₀, mais frequências são removidas.",
+      ordem: "Quanto maior, mais abrupto o corte.",
+      reescalar: "Ligado, o resultado é esticado para 0–255 e as bordas ficam visíveis sobre cinza.",
+    },
+    quandoUsar: ["Destacar bordas com controle da transição."],
+    paramsExemplo: "D₀ = 25, n = 2, reescalado",
+    exemplos: [{ saida: "resultado", rotulo: "Passa-alta" }],
+  },
 };
 
 export const urlExemplo = (processoId: string, saida: string) => `/exemplos/${processoId}_${saida}.png`;

@@ -27,8 +27,9 @@ A tela de início traz o guia de filtros, com a explicação de cada processo. A
 ## Filtros disponíveis
 
 - **Decomposição de cores**: componentes RGB, componentes HSV
-- **Transformações de intensidade**: limiarização, logarítmica, potência
+- **Transformações de intensidade**: limiarização, logarítmica, potência, equalização de histograma (só cinza, com os histogramas antes e depois)
 - **Filtros no espaço**: média gaussiana, mediana, mínimo, máximo (janela ímpar de 3 a 31)
+- **Filtros na frequência**: passa-baixa e passa-alta, gaussianos e de Butterworth (com o espectro, o filtro H e o espectro filtrado)
 - **Ruídos**: gaussiano, sal, pimenta, sal e pimenta
 
 Os demais processos do enunciado ainda não estão implementados (veja [docs/CHECKLIST.md](docs/CHECKLIST.md)).

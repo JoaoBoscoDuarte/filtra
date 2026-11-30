@@ -1,4 +1,5 @@
 import type { TipoImagem } from "@/lib/api";
+import { SIMBOLOS_PARAMETROS } from "@/lib/workspace";
 
 /**
  * Imagens de teste em /testes (geradas por `make imagens-teste`). Cada uma diz o que esperar de
@@ -109,6 +110,19 @@ export const imagensTeste: ImagemTeste[] = [
     ],
   },
   {
+    id: "listras_frequencias_cinza",
+    categoria: "sintetica",
+    nome: "Listras de três frequências",
+    tipo: "cinza",
+    descricao: "Três faixas de listras verticais com períodos de 32, 8 e 3 px (de cima para baixo), todas com o mesmo contraste.",
+    observar: [
+      { processoId: "passa_baixa_gaussiano", params: { corte: 40 }, esperado: "As listras de cima continuam quase iguais, as do meio quase somem e as de baixo viram cinza liso. Com D₀ = 150 as do meio voltam e só as de baixo enfraquecem." },
+      { processoId: "passa_alta_gaussiano", params: { corte: 40 }, esperado: "O contrário: as listras de cima quase somem (viram cinza) e as do meio e de baixo continuam." },
+      { processoId: "passa_alta_butterworth", params: { corte: 150, ordem: 4 }, esperado: "Só as listras finas (3 px) sobrevivem; as de 32 e 8 px viram cinza liso." },
+      { processoId: "passa_baixa_butterworth", params: { corte: 40, ordem: 2 }, esperado: "Parecido com o gaussiano de mesmo D₀: mantém as listras largas e apaga as finas. Na aba Espectro, cada faixa aparece como linhas verticais claras, mais longe do centro quanto mais finas as listras; em Espectro × H só a linha mais próxima do centro continua forte." },
+    ],
+  },
+  {
     id: "objeto_sal_pimenta_cinza",
     categoria: "sintetica",
     nome: "Objeto com sal e pimenta",
@@ -130,6 +144,7 @@ export const imagensTeste: ImagemTeste[] = [
     observar: [
       { processoId: "media_gaussiana", params: { sigma: 1, janela: 7 }, esperado: "O granulado diminui bem: o desvio do fundo cai de ≈ 25 para ≈ 7. Com σ = 2 (janela 13) cai para ≈ 3, mas a borda do círculo fica visivelmente borrada." },
       { processoId: "filtro_mediana", params: { janela: 3 }, esperado: "Reduz menos que a gaussiana neste ruído (desvio do fundo ≈ 11), mas mantém a borda mais nítida." },
+      { processoId: "passa_baixa_gaussiano", params: { corte: 30 }, esperado: "Mesmo efeito da média gaussiana, só que feito na frequência: o granulado some e a borda borra. Na aba Espectro, o ruído aparece como um \"chuvisco\" espalhado longe do centro." },
       { processoId: "limiarizacao", params: { k: 120 }, esperado: "Sem filtrar, aparecem pontos soltos dentro e fora do círculo. Compare com a versão sem ruído (Objeto e fundo)." },
     ],
   },
@@ -153,6 +168,17 @@ export const imagensTeste: ImagemTeste[] = [
     observar: [
       { processoId: "transformacao_potencia", params: { gama: 3 }, esperado: "O contraste volta: os tons passam a ir de ≈ 63 a 255." },
       { processoId: "transformacao_log", esperado: "Piora: comprime ainda mais os tons claros." },
+    ],
+  },
+  {
+    id: "foto_cinza_baixo_contraste",
+    categoria: "variacao",
+    nome: "Foto cinza com pouco contraste",
+    tipo: "cinza",
+    descricao: "A foto de exemplo em cinza com os tons comprimidos em ≈ 100–170. O histograma ocupa só uma faixa estreita.",
+    observar: [
+      { processoId: "equalizacao_histograma", esperado: "O contraste volta: os tons passam a ir de 0 a 255. No painel, o histograma original é um morro estreito no meio e o equalizado se espalha pela faixa toda, mas com vãos: os 70 níveis usados viram 48, espaçados." },
+      { processoId: "transformacao_potencia", params: { gama: 2 }, esperado: "Escurece, mas não recupera o contraste como a equalização, porque a faixa continua estreita." },
     ],
   },
   {
@@ -188,6 +214,7 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "limiarizacao", esperado: "Silhueta em preto e branco; mude k para ver quais regiões entram ou saem." },
       { processoId: "rgb_componentes", esperado: "Fica desabilitado na biblioteca: só funciona com imagens coloridas." },
       { processoId: "ruido_sal_pimenta", params: { densidade: 0.1 }, esperado: "Cerca de 10 % dos pixels viram branco ou preto, metade de cada. Mude a semente para sortear outros pixels." },
+      { processoId: "equalizacao_histograma", esperado: "A foto é clara (média ≈ 175): a equalização escurece (média ≈ 133) e aumenta o contraste (desvio de ≈ 28 para ≈ 74)." },
       { processoId: "ruido_gaussiano", params: { desvio: 25 }, esperado: "Granulado em toda a foto; nas áreas quase brancas parte do ruído é cortada em 255." },
     ],
   },
@@ -202,6 +229,7 @@ export const imagensTeste: ImagemTeste[] = [
       { processoId: "limiarizacao", params: { k: 102 }, esperado: "Silhueta limpa: fotógrafo e tripé pretos, céu branco. 102 é o limiar de Otsu desta imagem, o que melhor separa os dois picos do histograma." },
       { processoId: "transformacao_log", esperado: "O casaco escuro ganha detalhes, mas o céu e o chão estouram para quase branco: a média vai de ≈ 129 para ≈ 209." },
       { processoId: "transformacao_potencia", params: { gama: 2 }, esperado: "Escurece (média ≈ 87): o céu ganha textura e o casaco vira quase preto." },
+      { processoId: "equalizacao_histograma", esperado: "Muda pouco (média e desvio quase iguais): o histograma do cameraman já ocupa a faixa toda. Mostra que a equalização não faz milagre em imagem com bom contraste." },
     ],
   },
   {
@@ -214,6 +242,7 @@ export const imagensTeste: ImagemTeste[] = [
     observar: [
       { processoId: "limiarizacao", params: { k: 107 }, esperado: "As moedas viram manchas brancas, mas o canto superior esquerdo do fundo, mais iluminado, também fica branco e se junta às moedas de cima. Com k = 80 essa área cresce; com k maior as moedas começam a ganhar buracos pretos. É a iluminação desigual limitando o limiar global (107 é o limiar de Otsu)." },
       { processoId: "transformacao_potencia", params: { gama: 0.5 }, esperado: "O fundo escuro clareia e mostra a textura do tecido; as moedas quase não mudam." },
+      { processoId: "equalizacao_histograma", esperado: "A imagem escura (média ≈ 97) fica com média ≈ 128 e mais contraste: o fundo mostra textura e os relevos das moedas ganham detalhe." },
     ],
   },
   {
@@ -266,12 +295,11 @@ export const imagensTeste: ImagemTeste[] = [
   },
 ];
 
-const simbolo: Record<string, string> = { gama: "γ" };
 
 /** "k = 128", "γ = 0,5"… */
 export const rotuloParamsTeste = (params: Record<string, number>) =>
   Object.entries(params)
-    .map(([k, v]) => `${simbolo[k] ?? k} = ${v.toLocaleString("pt-BR")}`)
+    .map(([k, v]) => `${SIMBOLOS_PARAMETROS[k] ?? k} = ${v.toLocaleString("pt-BR")}`)
     .join(", ");
 
 export const urlTeste = (id: string) => `/testes/${id}.png`;
