@@ -51,8 +51,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "Saturação (S) é a pureza: perto de 0 a cor é acinzentada, perto de 255 é viva. Valor (V) é o brilho: o maior entre R, G e B.",
     ],
     formula: {
-      expressao: "V = max(R, G, B)    S = (V − min(R, G, B)) / V",
-      legenda: ["O matiz H vem da posição da cor dominante no círculo de cores."],
+      expressao: "V = \\max(R, G, B) \\qquad S = \\dfrac{V - \\min(R, G, B)}{V}",
+      legenda: ["O matiz $H$ vem da posição da cor dominante no círculo de cores."],
     },
     quandoUsar: [
       "Separar objetos pela cor sem depender da iluminação: o matiz quase não muda entre sombra e luz.",
@@ -73,8 +73,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "Em imagens coloridas a regra é aplicada em cada canal separadamente. Por isso o resultado pode ter até 8 cores: cada canal fica ligado ou desligado.",
     ],
     formula: {
-      expressao: "s = 255 se r > k;   s = 0 caso contrário",
-      legenda: ["r: intensidade original do pixel", "s: intensidade no resultado"],
+      expressao: "s = \\begin{cases} 255 & \\text{se } r > k \\\\ 0 & \\text{caso contrário} \\end{cases}",
+      legenda: ["$r$: intensidade original do pixel", "$s$: intensidade no resultado", "$k$: limiar"],
     },
     parametros: {
       k: "Quanto maior o k, menos pixels passam e mais escura fica a imagem. Um bom ponto de partida é o vale entre os dois picos do histograma.",
@@ -95,8 +95,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "Com c ≈ 45,99 o branco (255) continua sendo 255. Valores maiores de c estouram os claros; menores escurecem o resultado.",
     ],
     formula: {
-      expressao: "s = c · log(1 + r)",
-      legenda: ["r: intensidade original (0 a 255)", "c: ganho; c = 255 / log(256) ≈ 45,99 leva 255 em 255"],
+      expressao: "s = c \\cdot \\log(1 + r)",
+      legenda: ["$r$: intensidade original (0 a 255)", "$c$: ganho; $c = 255 / \\log(256) \\approx 45{,}99$ leva 255 em 255"],
     },
     parametros: {
       c: "Escala o resultado. O padrão mantém a faixa 0–255; aumentar clareia tudo e satura os tons claros.",
@@ -116,8 +116,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "Com γ < 1 a curva fica acima da diagonal e a imagem clareia, principalmente nos tons escuros. Com γ > 1 fica abaixo e a imagem escurece. γ = 1 e c = 1 não mudam nada.",
     ],
     formula: {
-      expressao: "s = c · r^γ",
-      legenda: ["r: intensidade normalizada em [0, 1]", "γ: expoente (gama)", "c: ganho"],
+      expressao: "s = c \\cdot r^{\\gamma}",
+      legenda: ["$r$: intensidade normalizada em $[0, 1]$", "$\\gamma$: expoente (gama)", "$c$: ganho"],
     },
     parametros: {
       c: "Multiplica o resultado. Acima de 1 clareia e pode estourar os claros.",
@@ -138,8 +138,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "O desvio σ controla a largura do sino: σ pequeno quase não muda a imagem, σ grande borra bastante. A janela precisa ter ≈ 6σ de lado para caber o sino inteiro; se for menor, o sino é cortado e o filtro fica mais fraco.",
     ],
     formula: {
-      expressao: "G(x, y) = e^(−(x² + y²) / 2σ²) / Σ G",
-      legenda: ["(x, y): distância até o pixel central", "os pesos são divididos pela soma, então a média da imagem se mantém"],
+      expressao: "G(x, y) = \\dfrac{e^{-\\frac{x^2 + y^2}{2\\sigma^2}}}{\\sum G}",
+      legenda: ["$(x, y)$: distância até o pixel central", "$\\sigma$: desvio padrão", "os pesos são divididos pela soma, então a média da imagem se mantém"],
     },
     parametros: {
       sigma: "Largura da gaussiana. Dobrar σ mais que dobra o borrão percebido.",
@@ -180,7 +180,7 @@ export const explicacoes: Record<string, Explicacao> = {
       "Cada pixel recebe o menor valor da vizinhança n × n. Regiões claras encolhem e regiões escuras crescem, o que equivale à erosão da morfologia matemática.",
       "Um ponto branco isolado (sal) é cercado por vizinhos mais escuros, então some. Já um ponto preto (pimenta) se espalha e vira um quadrado do tamanho da janela.",
     ],
-    formula: { expressao: "s(x, y) = min { r(i, j) : (i, j) na janela de (x, y) }", legenda: ["r: imagem original", "s: resultado"] },
+    formula: { expressao: "s(x, y) = \\min \\{\\, r(i, j) : (i, j) \\in W(x, y) \\,\\}", legenda: ["$r$: imagem original", "$s$: resultado", "$W(x, y)$: janela centrada em $(x, y)$"] },
     parametros: {
       janela: "Uma região clara encolhe (n − 1) / 2 pixels de cada lado. Objetos claros menores que a janela desaparecem.",
     },
@@ -197,7 +197,7 @@ export const explicacoes: Record<string, Explicacao> = {
       "Cada pixel recebe o maior valor da vizinhança n × n. Regiões claras crescem e regiões escuras encolhem, o que equivale à dilatação da morfologia matemática.",
       "Um ponto preto isolado (pimenta) é cercado por vizinhos mais claros, então some. Já um ponto branco (sal) se espalha e vira um quadrado do tamanho da janela.",
     ],
-    formula: { expressao: "s(x, y) = max { r(i, j) : (i, j) na janela de (x, y) }", legenda: ["r: imagem original", "s: resultado"] },
+    formula: { expressao: "s(x, y) = \\max \\{\\, r(i, j) : (i, j) \\in W(x, y) \\,\\}", legenda: ["$r$: imagem original", "$s$: resultado", "$W(x, y)$: janela centrada em $(x, y)$"] },
     parametros: {
       janela: "Uma região clara cresce (n − 1) / 2 pixels de cada lado. Buracos escuros menores que a janela são preenchidos.",
     },
@@ -214,7 +214,7 @@ export const explicacoes: Record<string, Explicacao> = {
       "Para cada pixel é sorteado um número de uma normal com média μ e desvio σ, que é somado à intensidade. O resultado é recortado em 0–255.",
       "Cerca de 68 % dos pixels mudam no máximo σ níveis e 95 % no máximo 2σ. Em imagens coloridas cada canal recebe um sorteio próprio, por isso o granulado aparece colorido.",
     ],
-    formula: { expressao: "s = r + η,   η ~ N(μ, σ²)", legenda: ["r: intensidade original", "η: ruído sorteado por pixel"] },
+    formula: { expressao: "s = r + \\eta, \\qquad \\eta \\sim \\mathcal{N}(\\mu, \\sigma^2)", legenda: ["$r$: intensidade original", "$\\\\eta$: ruído sorteado por pixel"] },
     parametros: {
       desvio: "Intensidade do ruído. Com σ = 25 o granulado já é bem visível.",
       media: "Desloca o ruído: com μ > 0 a imagem também clareia, com μ < 0 escurece.",
@@ -274,8 +274,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "A equalização usa como transformação a distribuição acumulada: cada nível r vira 255 vezes a fração de pixels com nível até r. Faixas com muitos pixels são esticadas e faixas vazias encolhem, e o histograma resultante fica aproximadamente plano.",
     ],
     formula: {
-      expressao: "s_k = (L − 1) · Σ_{j=0..k} n_j / MN",
-      legenda: ["n_j: número de pixels com nível j", "MN: total de pixels", "L − 1 = 255"],
+      expressao: "s_k = (L - 1) \\sum_{j=0}^{k} \\dfrac{n_j}{MN}",
+      legenda: ["$n_j$: número de pixels com nível $j$", "$MN$: total de pixels", "$L - 1 = 255$"],
     },
     quandoUsar: [
       "Imagens escuras, claras demais ou lavadas, com o histograma concentrado numa faixa.",
@@ -294,8 +294,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "A gaussiana não tem um corte abrupto, por isso não produz os anéis (ringing) do filtro ideal.",
     ],
     formula: {
-      expressao: "H(u, v) = e^(−D²(u, v) / 2D₀²)",
-      legenda: ["D(u, v): distância ao centro do espectro", "D₀: frequência de corte; em D = D₀, H ≈ 0,607"],
+      expressao: "H(u, v) = e^{-D^2(u, v) / 2D_0^2}",
+      legenda: ["$D(u, v)$: distância ao centro do espectro", "$D_0$: frequência de corte; em $D = D_0$, $H \\approx 0{,}607$"],
     },
     parametros: {
       corte: "Quanto menor o D₀, mais frequências são cortadas e mais borrada fica a imagem.",
@@ -312,7 +312,7 @@ export const explicacoes: Record<string, Explicacao> = {
       "É o complemento do passa-baixa: H = 1 − gaussiana. O centro do espectro (incluindo a média da imagem, em D = 0) é zerado, e só as variações rápidas passam.",
       "Como a média some, o resultado oscila em torno de zero, com valores negativos. Por isso a opção de reescalar: regiões lisas viram cinza-médio e as bordas ficam claras ou escuras.",
     ],
-    formula: { expressao: "H(u, v) = 1 − e^(−D²(u, v) / 2D₀²)", legenda: ["D₀: frequência de corte; acima dela quase tudo passa"] },
+    formula: { expressao: "H(u, v) = 1 - e^{-D^2(u, v) / 2D_0^2}", legenda: ["$D_0$: frequência de corte; acima dela quase tudo passa"] },
     parametros: {
       corte: "Quanto maior o D₀, mais frequências são removidas e mais finas ficam as bordas que sobram.",
       reescalar: "Ligado, o resultado é esticado para 0–255 e as bordas ficam visíveis. Desligado, os negativos viram 0 e a imagem fica quase preta.",
@@ -329,8 +329,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "Com n = 1 a transição é bem suave e não há anéis. Conforme n cresce o corte fica abrupto, perto do filtro ideal, e aparecem anéis (ringing): numa borda de 0 a 200, o sobressinal é ≈ 7 níveis com n = 2 e ≈ 15 com n = 5.",
     ],
     formula: {
-      expressao: "H(u, v) = 1 / (1 + (D(u, v) / D₀)^2n)",
-      legenda: ["D₀: frequência de corte; em D = D₀, H = 0,5 para qualquer n", "n: ordem do filtro"],
+      expressao: "H(u, v) = \\dfrac{1}{1 + \\left[ D(u, v) / D_0 \\right]^{2n}}",
+      legenda: ["$D_0$: frequência de corte; em $D = D_0$, $H = 0{,}5$ para qualquer $n$", "$n$: ordem do filtro"],
     },
     parametros: {
       corte: "Quanto menor o D₀, mais borrada a imagem.",
@@ -348,8 +348,8 @@ export const explicacoes: Record<string, Explicacao> = {
       "A ordem controla a transição; ordens altas aproximam o filtro ideal e podem gerar anéis em volta das bordas.",
     ],
     formula: {
-      expressao: "H(u, v) = 1 / (1 + (D₀ / D(u, v))^2n)",
-      legenda: ["D₀: frequência de corte; em D = D₀, H = 0,5", "no centro (D = 0), H = 0"],
+      expressao: "H(u, v) = \\dfrac{1}{1 + \\left[ D_0 / D(u, v) \\right]^{2n}}",
+      legenda: ["$D_0$: frequência de corte; em $D = D_0$, $H = 0{,}5$", "no centro ($D = 0$), $H = 0$"],
     },
     parametros: {
       corte: "Quanto maior o D₀, mais frequências são removidas.",

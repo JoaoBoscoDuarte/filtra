@@ -4,6 +4,7 @@ import { AlertTriangle, ImageOff } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Comparador } from "@/components/editor/visualizacao";
+import { Formula, TextoMath } from "@/components/guia/latex";
 import { Badge } from "@/components/ui/badge";
 import type { ProcessoInfo } from "@/lib/api";
 import { entradaDe, explicacoes, urlExemplo } from "@/lib/explicacoes";
@@ -102,9 +103,9 @@ export function ExplicacaoFiltro({ processo, acoes, compacto = false }: { proces
         {exp?.formula && (
           <Secao titulo="Fórmula">
             <div className="rounded-lg border bg-muted/50 px-4 py-3">
-              <p className="font-mono text-sm">{exp.formula.expressao}</p>
+              <Formula tex={exp.formula.expressao} />
               <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
-                {exp.formula.legenda.map((l) => <li key={l}>{l}</li>)}
+                {exp.formula.legenda.map((l) => <li key={l}><TextoMath texto={l} /></li>)}
               </ul>
             </div>
           </Secao>
