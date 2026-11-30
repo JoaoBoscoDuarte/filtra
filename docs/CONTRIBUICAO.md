@@ -27,7 +27,7 @@ backend/core/processos/
 ## Decisões de projeto
 
 - **RGB em filtros de intensidade** (limiarização, log, potência): aplicados por canal, o que preserva a cor. Cinza segue o mesmo caminho com um único canal.
-- **HSV**: o matiz do OpenCV (0–179) é reescalado para 0–255 só na exibição; saturação e valor ficam como estão.
+- **HSV**: o matiz é calculado em ponto flutuante (0° a 360°) e levado para 0–255 na exibição, com erro abaixo de 1°. O caminho de 8 bits do OpenCV guarda o matiz em passos de 2° (0–179) e foi evitado por isso. Saturação e valor ficam como estão.
 - **Vários filtros**: cada um roda sobre a imagem original (não são encadeados) e gera o seu resultado.
 - **Aplicação**: só ao clicar em Aplicar, para não reprocessar a cada movimento de slider.
 - **Compartilhar**: Web Share API quando o navegador suporta; senão copia a imagem para a área de transferência ou baixa o arquivo.
