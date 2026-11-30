@@ -14,8 +14,24 @@ def registrar[T: type[Processo]](cls: T) -> T:
     return cls
 
 
+# ordem em que os grupos aparecem na interface (a mesma do enunciado); grupos fora da lista vão ao fim
+ORDEM_GRUPOS = [
+    "Decomposição de cores",
+    "Transformações de intensidade",
+    "Filtros no espaço",
+    "Filtros na frequência",
+    "Ruídos",
+]
+
+
+def _posicao(p: Processo) -> tuple[int, int]:
+    grupo = ORDEM_GRUPOS.index(p.grupo) if p.grupo in ORDEM_GRUPOS else len(ORDEM_GRUPOS)
+    return grupo, p.ordem
+
+
 def listar() -> list[Processo]:
-    return list(_processos.values())
+    # sorted é estável: dentro de um grupo vale a ordem de registro
+    return sorted(_processos.values(), key=_posicao)
 
 
 def obter(id: str) -> Processo:

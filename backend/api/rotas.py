@@ -18,6 +18,7 @@ class ProcessoInfo(BaseModel):
     grupo: str
     descricao: str
     tipos: list[str]
+    saidas: list[str]
     parametros: dict[str, Any]
 
 
@@ -54,6 +55,7 @@ def listar_processos() -> list[ProcessoInfo]:
             grupo=p.grupo,
             descricao=p.descricao,
             tipos=sorted(t.value for t in p.tipos),
+            saidas=list(p.saidas),
             parametros=p.Parametros.model_json_schema(),
         )
         for p in registro.listar()

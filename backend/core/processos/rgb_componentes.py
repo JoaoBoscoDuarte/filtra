@@ -15,6 +15,8 @@ class RgbComponentes(Processo):
     id = "rgb_componentes"
     nome = "Componentes RGB"
     grupo = "Decomposição de cores"
+    ordem = 1
+    saidas = ("R", "G", "B")
     descricao = (
         "Separa a imagem colorida nos canais vermelho, verde e azul, cada um em escala de cinza."
     )

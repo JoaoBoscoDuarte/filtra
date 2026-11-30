@@ -34,7 +34,22 @@ def test_lista_processos_com_schema():
         "limiarizacao",
         "transformacao_log",
         "transformacao_potencia",
+        "media_gaussiana",
+        "filtro_mediana",
+        "filtro_minimo",
+        "filtro_maximo",
+        "ruido_gaussiano",
+        "ruido_sal",
+        "ruido_pimenta",
+        "ruido_sal_pimenta",
     }
+    grupos = list(dict.fromkeys(p["grupo"] for p in r.json()))
+    assert grupos == [
+        "Decomposição de cores",
+        "Transformações de intensidade",
+        "Filtros no espaço",
+        "Ruídos",
+    ]
     assert por_id["rgb_componentes"]["tipos"] == ["rgb"]
     assert por_id["limiarizacao"]["tipos"] == ["cinza", "rgb"]
     k = por_id["limiarizacao"]["parametros"]["properties"]["k"]
@@ -105,3 +120,15 @@ def test_processo_inexistente_da_404(png):
 def test_imagem_invalida_no_processo():
     r = client.post("/api/processos/limiarizacao", files=arquivo(b"lixo"))
     assert r.status_code == 400
+
+
+def test_saidas_declaradas_batem_com_as_imagens_devolvidas(imagens):
+    from core.base import TipoImagem
+    from core.registro import listar
+
+    for p in listar():
+        img = imagens["rgb"] if TipoImagem.RGB in p.tipos else imagens["cinza"]
+        assert tuple(p.executar(img, p.Parametros()).imagens) == p.saidas, p.id
+    por_id = {p["id"]: p for p in client.get("/api/processos").json()}
+    assert por_id["rgb_componentes"]["saidas"] == ["R", "G", "B"]
+    assert por_id["filtro_mediana"]["saidas"] == ["resultado"]

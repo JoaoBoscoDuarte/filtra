@@ -12,12 +12,20 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+import core.processos  # noqa: F401
 from core.imagem import ler_png, para_png
+from core.registro import obter
 
 RAIZ = Path(__file__).resolve().parent
 SAIDA = RAIZ.parent / "frontend" / "public" / "testes"
 SAIDA.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(42)
+
+
+def processar(id: str, img: np.ndarray, **params: float) -> np.ndarray:
+    """Aplica um processo do próprio core (usado para gerar as versões com ruído)."""
+    p = obter(id)
+    return p.executar(img, p.Parametros(**params)).imagens["resultado"]
 
 
 def salvar(nome: str, img: np.ndarray) -> None:
@@ -87,7 +95,23 @@ texto = mascara / 255
 doc = doc * (1 - 0.6 * texto) + rng.normal(0, 4, doc.shape)
 salvar("documento_cinza", np.clip(doc, 0, 255).astype(np.uint8))
 
-# 7–9. Variações da foto de exemplo.
+# 7. Pontos e quadrados: quadrados brancos de 1, 3, 5 e 9 px e uma linha de 1 px sobre preto.
+#    Resultados exatos com janela 3: a mediana apaga o ponto e a linha; o mínimo também e encolhe
+#    os quadrados 1 px por lado; o máximo aumenta tudo 1 px por lado.
+pq = np.zeros((96, 192), dtype=np.uint8)
+for x, lado in [(16, 1), (48, 3), (88, 5), (136, 9)]:
+    y = 48 - lado // 2
+    pq[y : y + lado, x : x + lado] = 255
+pq[80, 8:184] = 255
+salvar("pontos_quadrados_cinza", pq)
+
+# 8–9. O objeto e fundo com ruído, para testar os filtros que limpam ruído.
+liso = np.full((256, 256), 60, dtype=np.uint8)
+cv2.circle(liso, (128, 128), 70, 180, -1)
+salvar("objeto_sal_pimenta_cinza", processar("ruido_sal_pimenta", liso, densidade=0.1, semente=1))
+salvar("objeto_ruido_gaussiano_cinza", processar("ruido_gaussiano", liso, desvio=25, semente=1))
+
+# 10–14. Variações da foto de exemplo.
 foto, _ = ler_png((RAIZ / "exemplo.png").read_bytes())
 lado = min(foto.shape[:2])
 oy, ox = (foto.shape[0] - lado) // 2, (foto.shape[1] - lado) // 2
@@ -97,5 +121,7 @@ salvar("foto_cinza", cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY))
 salvar("foto_escura", (foto.astype(np.float64) * 0.25).astype(np.uint8))
 # lavada: tons comprimidos em 160–255 (gama > 1 devolve o contraste)
 salvar("foto_lavada", (160 + foto.astype(np.float64) * (95 / 255)).astype(np.uint8))
+salvar("foto_sal_pimenta", processar("ruido_sal_pimenta", foto, densidade=0.08, semente=2))
+salvar("foto_ruido_gaussiano", processar("ruido_gaussiano", foto, desvio=25, semente=2))
 
 print(*sorted(f.name for f in SAIDA.iterdir()), sep="\n")

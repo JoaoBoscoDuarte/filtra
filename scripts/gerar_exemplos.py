@@ -21,15 +21,43 @@ y, x = (fonte.shape[0] - lado) // 2, (fonte.shape[1] - lado) // 2
 original = cv2.resize(fonte[y : y + lado, x : x + lado], (384, 384), interpolation=cv2.INTER_AREA)
 (SAIDA / "original.png").write_bytes(para_png(original))
 
-casos = {
-    "rgb_componentes": {},
-    "hsv_componentes": {},
-    "limiarizacao": {"k": 110},
-    "transformacao_log": {},
-    "transformacao_potencia": {"gama": 0.5},
-}
-for id, params in casos.items():
+
+# Entradas ruidosas, para os filtros que existem justamente para limpar ruído.
+# Ficam salvas como entrada_<nome>.png: o guia compara o resultado com elas, não com a foto limpa.
+def ruidosa(id: str, **params: float) -> "cv2.typing.MatLike":
     p = obter(id)
-    for nome, img in p.executar(original, p.Parametros(**params)).imagens.items():
+    return p.executar(original, p.Parametros(**params)).imagens["resultado"]
+
+
+entradas = {
+    "original": original,
+    "sal_pimenta": ruidosa("ruido_sal_pimenta", densidade=0.08),
+    "sal": ruidosa("ruido_sal", densidade=0.08),
+    "pimenta": ruidosa("ruido_pimenta", densidade=0.08),
+    "gaussiano": ruidosa("ruido_gaussiano", desvio=25),
+}
+for nome, img in entradas.items():
+    if nome != "original":
+        (SAIDA / f"entrada_{nome}.png").write_bytes(para_png(img))
+
+# id do processo -> (parâmetros, entrada)
+casos: dict[str, tuple[dict[str, float], str]] = {
+    "rgb_componentes": ({}, "original"),
+    "hsv_componentes": ({}, "original"),
+    "limiarizacao": ({"k": 110}, "original"),
+    "transformacao_log": ({}, "original"),
+    "transformacao_potencia": ({"gama": 0.5}, "original"),
+    "media_gaussiana": ({"sigma": 1.5, "janela": 7}, "gaussiano"),
+    "filtro_mediana": ({"janela": 3}, "sal_pimenta"),
+    "filtro_minimo": ({"janela": 3}, "sal"),
+    "filtro_maximo": ({"janela": 3}, "pimenta"),
+    "ruido_gaussiano": ({"desvio": 25}, "original"),
+    "ruido_sal": ({"densidade": 0.08}, "original"),
+    "ruido_pimenta": ({"densidade": 0.08}, "original"),
+    "ruido_sal_pimenta": ({"densidade": 0.08}, "original"),
+}
+for id, (params, entrada) in casos.items():
+    p = obter(id)
+    for nome, img in p.executar(entradas[entrada], p.Parametros(**params)).imagens.items():
         (SAIDA / f"{id}_{nome}.png").write_bytes(para_png(img))
 print(*sorted(f.name for f in SAIDA.iterdir()), sep="\n")

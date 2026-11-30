@@ -15,6 +15,8 @@ class HsvComponentes(Processo):
     id = "hsv_componentes"
     nome = "Componentes HSV"
     grupo = "Decomposição de cores"
+    ordem = 2
+    saidas = ("H", "S", "V")
     descricao = (
         "Separa a imagem colorida em matiz (H), saturação (S) e valor (V), "
         "cada um em escala de cinza. O matiz (0° a 360°) é levado para 0–255 para ser exibido."

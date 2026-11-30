@@ -39,6 +39,9 @@ class Processo(ABC):
     descricao: ClassVar[str]
     tipos: ClassVar[set[TipoImagem]]
     Parametros: ClassVar[type[BaseModel]]
+    ordem: ClassVar[int] = 0  # posição dentro do grupo na interface (empate: ordem de registro)
+    # nomes das imagens que o processo devolve; com mais de uma, ele só pode fechar uma sequência
+    saidas: ClassVar[tuple[str, ...]] = ("resultado",)
 
     def executar(self, img: np.ndarray, params: BaseModel) -> Resultado:
         tipo = tipo_de(img)
