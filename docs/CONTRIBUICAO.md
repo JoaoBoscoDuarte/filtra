@@ -28,6 +28,11 @@ backend/core/processos/
 
 - **RGB em filtros de intensidade** (limiarização, log, potência): aplicados por canal, o que preserva a cor. Cinza segue o mesmo caminho com um único canal.
 - **HSV**: o matiz é calculado em ponto flutuante (0° a 360°) e levado para 0–255 na exibição, com erro abaixo de 1°. O caminho de 8 bits do OpenCV guarda o matiz em passos de 2° (0–179) e foi evitado por isso. Saturação e valor ficam como estão.
+- **Fatiamento**: a faixa [A, B] vira 255; fora dela o fundo é preservado ou zerado, por canal em RGB.
+- **Máscara de aguçamento**: `g = f + k(f − f suave)`, com a gaussiana definida pela janela (σ = 0,3·((n − 1)/2 − 1) + 0,8, a regra do OpenCV). Em k = 1 é o aguçamento e em k > 1, high-boost. A máscara aparece como imagem auxiliar.
+- **Laplaciano**: núcleo de 8 vizinhos (soma dos vizinhos menos 8 vezes o centro), generalizado para a janela n com a mesma intensidade; o realce é `g = f − c·∇²f` e o Laplaciano ajustado (mínimo → 0, máximo → 255) é uma imagem auxiliar.
+- **Sobel**: magnitude √(Gx² + Gy²) reescalada para 0–255 pelo maior valor da imagem; Gx e Gy aparecem como imagens auxiliares, com 128 = derivada zero.
+- **Mediana adaptativa**: algoritmo do Gonzalez & Woods (níveis A e B). Passando de Smax sem decidir, vale a mediana; borda replicada. Uma linha de 1 px é tratada como impulso.
 - **Vários filtros**: há dois modos. Em "Separados" (padrão) cada filtro roda sobre a imagem original e gera o seu resultado. Em "Em sequência" cada filtro recebe a saída do anterior e cada passo vira um resultado. Processos com mais de uma saída (componentes RGB e HSV, declarados em `Processo.saidas`) só podem ser o último passo.
 - **Aplicação**: só ao clicar em Aplicar, para não reprocessar a cada movimento de slider.
 - **Compartilhar**: Web Share API quando o navegador suporta; senão copia a imagem para a área de transferência ou baixa o arquivo.
