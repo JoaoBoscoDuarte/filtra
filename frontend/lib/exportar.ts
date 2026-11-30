@@ -8,7 +8,7 @@ const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 export const limparNome = (s: string) => semAcento(s).replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "") || "imagem";
 
 export function nomeBase(arquivo: File | null) {
-  return limparNome((arquivo?.name ?? "imagem").replace(/\.png$/i, ""));
+  return limparNome((arquivo?.name ?? "imagem").replace(/\.(png|jpe?g|webp|bmp|tiff?)$/i, ""));
 }
 
 function bytesDe(dataUrl: string): Uint8Array<ArrayBuffer> {

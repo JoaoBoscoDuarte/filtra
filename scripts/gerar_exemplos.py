@@ -10,13 +10,13 @@ import cv2
 import numpy as np
 
 import core.processos  # noqa: F401
-from core.imagem import ler_png, para_png
+from core.imagem import ler_imagem, para_png
 from core.registro import obter
 
 SAIDA = Path(__file__).resolve().parent.parent / "frontend" / "public" / "exemplos"
 SAIDA.mkdir(parents=True, exist_ok=True)
 
-fonte, _ = ler_png((Path(__file__).parent / "exemplo.png").read_bytes())
+fonte, _ = ler_imagem((Path(__file__).parent / "exemplo.png").read_bytes())
 lado = min(fonte.shape[:2])
 y, x = (fonte.shape[0] - lado) // 2, (fonte.shape[1] - lado) // 2
 original = cv2.resize(fonte[y : y + lado, x : x + lado], (384, 384), interpolation=cv2.INTER_AREA)

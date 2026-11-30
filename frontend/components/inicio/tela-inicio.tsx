@@ -84,7 +84,7 @@ function PainelLateral() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">Abrir imagem…</span>
-              <span className="block truncate text-xs opacity-80">PNG em cinza ou RGB, até 20 MB</span>
+              <span className="block truncate text-xs opacity-80">PNG, JPEG, WebP… em cinza ou RGB, até 20 MB</span>
             </span>
             <Kbd className="bg-primary-foreground/15 text-primary-foreground">{atalho("O")}</Kbd>
           </button>
@@ -97,7 +97,7 @@ function PainelLateral() {
         <Titulo>Como funciona</Titulo>
         <ol className="relative space-y-3 px-2 before:absolute before:top-3 before:bottom-3 before:left-[17px] before:w-px before:bg-border">
           {[
-            ["Abra uma imagem", "Arraste um PNG para a janela ou use o menu Arquivo."],
+            ["Abra uma imagem", "Arraste uma imagem para a janela ou use o menu Arquivo."],
             ["Monte a pilha de filtros", "Escolha na biblioteca e ajuste os parâmetros de cada um."],
             ["Compare e exporte", "Cada filtro gera um resultado separado, comparado com a original."],
           ].map(([t, d], i) => (

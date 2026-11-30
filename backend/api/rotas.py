@@ -7,7 +7,7 @@ from pydantic import BaseModel, ValidationError
 
 from core import registro
 from core.base import TipoImagem, TipoImagemInvalido
-from core.imagem import ImagemInvalida, ler_png, para_png
+from core.imagem import ImagemInvalida, ler_imagem, para_png
 
 router = APIRouter()
 
@@ -37,7 +37,7 @@ class RespostaProcesso(BaseModel):
 
 def _ler_upload(arquivo: UploadFile) -> tuple[np.ndarray, TipoImagem]:
     try:
-        return ler_png(arquivo.file.read())
+        return ler_imagem(arquivo.file.read())
     except ImagemInvalida as e:
         raise HTTPException(400, str(e)) from e
 

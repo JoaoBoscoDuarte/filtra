@@ -198,10 +198,10 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       <input
         ref={entrada}
         type="file"
-        accept=".png,image/png"
+        accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff"
         className="sr-only"
         tabIndex={-1}
-        aria-label="Escolher arquivo PNG"
+        aria-label="Escolher arquivo de imagem"
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) void abrir(f);

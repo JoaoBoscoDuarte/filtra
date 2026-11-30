@@ -152,8 +152,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const definirArquivo = useCallback(
     async (f: File) => {
-      if (!/\.png$/i.test(f.name) && f.type !== "image/png") {
-        toast.error("Só arquivos .png são aceitos.");
+      if (!/\.(png|jpe?g|webp|bmp|tiff?)$/i.test(f.name) && !/^image\/(png|jpeg|webp|bmp|tiff)$/.test(f.type)) {
+        toast.error("Formato não suportado. Use PNG, JPEG, WebP, BMP ou TIFF.");
         return false;
       }
       setCarregandoImagem(true);

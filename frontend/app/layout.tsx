@@ -13,7 +13,7 @@ const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"
 export const metadata: Metadata = {
   title: "filtra",
   description:
-    "Aplique filtros e transformações a imagens PNG, compare com a original e baixe os resultados.",
+    "Aplique filtros e transformações a imagens (PNG, JPEG, WebP…), compare com a original e baixe os resultados.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

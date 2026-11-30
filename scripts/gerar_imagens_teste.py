@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 import core.processos  # noqa: F401
-from core.imagem import ler_png, para_png
+from core.imagem import ler_imagem, para_png
 from core.registro import obter
 
 RAIZ = Path(__file__).resolve().parent
@@ -120,7 +120,7 @@ salvar("objeto_sal_pimenta_cinza", processar("ruido_sal_pimenta", liso, densidad
 salvar("objeto_ruido_gaussiano_cinza", processar("ruido_gaussiano", liso, desvio=25, semente=1))
 
 # 10–14. Variações da foto de exemplo.
-foto, _ = ler_png((RAIZ / "exemplo.png").read_bytes())
+foto, _ = ler_imagem((RAIZ / "exemplo.png").read_bytes())
 lado = min(foto.shape[:2])
 oy, ox = (foto.shape[0] - lado) // 2, (foto.shape[1] - lado) // 2
 foto = cv2.resize(foto[oy : oy + lado, ox : ox + lado], (384, 384), interpolation=cv2.INTER_AREA)

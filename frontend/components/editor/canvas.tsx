@@ -38,7 +38,7 @@ function Vazio() {
           {carregandoImagem ? <Loader2 className="size-5 animate-spin" /> : <UploadCloud className="size-5" />}
         </div>
         <h2 className="mt-4 text-lg font-medium">{carregandoImagem ? "Abrindo a imagem…" : "Nenhuma imagem aberta"}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Arraste um PNG para a janela ou abra um arquivo. Cinza 8 bits ou RGB 24 bits, até 20 MB.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Arraste uma imagem para a janela ou abra um arquivo. PNG, JPEG, WebP, BMP ou TIFF, em cinza ou RGB, até 20 MB.</p>
         <div className="mt-5 flex flex-col gap-2 self-stretch">
           <Button onClick={abrirArquivo} disabled={carregandoImagem}>
             <FolderOpen /> Abrir imagem… <Kbd className="ml-auto bg-primary-foreground/15 text-primary-foreground">{atalho("O")}</Kbd>
