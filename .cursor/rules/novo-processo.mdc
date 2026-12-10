@@ -1,0 +1,17 @@
+---
+description: Passo a passo para adicionar um processo (filtro) novo ao filtra
+alwaysApply: false
+---
+A API e o formulário aparecem sozinhos; o resto precisa ser atualizado. Modelo: `@backend/core/processos/limiarizacao.py`.
+
+1. Criar `backend/core/processos/<id>.py` com `Parametros` e a classe `@registrar` (`id`, `nome`, `grupo`, `descricao`, `tipos`, `ordem`; `saidas` se devolver mais de uma imagem).
+2. Importar o módulo em `backend/core/processos/__init__.py`. Sem isso o processo não é registrado.
+3. Grupo novo: incluir em `ORDEM_GRUPOS` (`backend/core/registro.py`).
+4. Incluir o id no conjunto de `test_lista_processos_com_schema` (`backend/tests/test_api.py`).
+5. Testar em `backend/tests/` com cinza e RGB, preta, branca e 1×1 (fixtures em `conftest.py`), conferindo formato, `uint8` e uma propriedade da teoria.
+6. Texto do guia em `frontend/lib/explicacoes.ts`.
+7. Caso em `casos` de `scripts/gerar_exemplos.py` e `make exemplos`.
+8. Parâmetro com símbolo (σ, γ): incluir em `SIMBOLOS_PARAMETROS` (`frontend/lib/workspace.tsx`).
+9. Atualizar a tabela e a contagem de processos no `README.md` e criar a linha em `docs/CHECKLIST.md`, desmarcada.
+
+Pronto quando `make test` e `make lint` passam e o filtro roda na tela com imagem cinza e RGB.

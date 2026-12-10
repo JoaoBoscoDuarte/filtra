@@ -1,0 +1,10 @@
+---
+globs: backend/**/*.py
+alwaysApply: false
+---
+- Imagem dentro do core é sempre `np.ndarray` `uint8`: cinza `H×W`, RGB `H×W×3`. Converta para float só dentro da função e volte com `para_uint8` (`core/processos/_comum.py`).
+- Prefira a função pronta do OpenCV ou NumPy; monte na mão só o que não existe pronto (como em `frequencia.py` e `mediana_adaptativa.py`).
+- Leitura e escrita de imagem passam por `core/imagem.py` (Pillow, em ordem RGB). No OpenCV, converta com as constantes `RGB2*`.
+- Parâmetros são modelos Pydantic com padrão, limites, `title` e `description`: a interface desenha o formulário a partir deles. Reaproveite `Janela`, `JanelaMaxima` e `Semente` de `_comum.py`.
+- Ruído é reprodutível: use `gerador(semente)`.
+- `mypy` roda em modo strict em `core/` e `api/`.
