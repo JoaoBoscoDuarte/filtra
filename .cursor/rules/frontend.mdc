@@ -1,0 +1,11 @@
+---
+globs: frontend/**/*.ts, frontend/**/*.tsx
+alwaysApply: false
+---
+- Antes de usar uma API do Next, leia o guia em `node_modules/next/dist/docs/` (ver `frontend/AGENTS.md`).
+- Componentes de UI: shadcn estilo `base-nova`, sobre `@base-ui/react`. Reaproveite `components/ui/`; ícones `lucide-react`, avisos `sonner`, fórmulas `katex`, zip `fflate`, classes com `cn`.
+- Chamadas à API passam por `lib/api.ts`, em caminhos `/api/*` (o Next repassa ao FastAPI).
+- Estado da imagem, filtros e resultados fica em `lib/workspace.tsx`.
+- Nome, grupo, parâmetros e tipos de um filtro vêm da API; `lib/explicacoes.ts` guarda só o texto didático.
+- Não há Prettier no projeto: siga o estilo do arquivo, sem reformatar o que não mudou.
+- Depois de mudar a tela, confira console, carregamento, parâmetro inválido e imagem cinza e RGB.
