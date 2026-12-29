@@ -10,11 +10,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ProcessoInfo } from "@/lib/api";
 import { useAtalho } from "@/lib/atalho";
+import { combina } from "@/lib/busca";
 import { explicacoes, miniaturaDe } from "@/lib/explicacoes";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
-
-const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function Miniatura({ processo, className }: { processo: ProcessoInfo; className?: string }) {
   const url = miniaturaDe(processo.id);
@@ -112,12 +111,12 @@ export function Biblioteca({ recolhivel = false }: { recolhivel?: boolean }) {
   const { alternarBiblioteca, setTela } = useEditor();
   const atalho = useAtalho();
   const [busca, setBusca] = useState("");
-  const termo = semAcento(busca.trim());
+  const termo = busca.trim();
 
   const grupos = useMemo(() => {
     const m = new Map<string, ProcessoInfo[]>();
     for (const p of processos ?? []) {
-      if (termo && !semAcento(`${p.nome} ${p.descricao} ${p.grupo} ${explicacoes[p.id]?.resumo ?? ""}`).includes(termo)) continue;
+      if (!combina(`${p.nome} ${p.descricao} ${p.grupo} ${explicacoes[p.id]?.resumo ?? ""}`, termo)) continue;
       m.set(p.grupo, [...(m.get(p.grupo) ?? []), p]);
     }
     return [...m.entries()];

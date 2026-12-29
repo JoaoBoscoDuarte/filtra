@@ -12,11 +12,10 @@ import { Kbd } from "@/components/ui/kbd";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ProcessoInfo } from "@/lib/api";
 import { useAtalho } from "@/lib/atalho";
+import { combina } from "@/lib/busca";
 import { entradaDe, explicacoes, urlExemplo } from "@/lib/explicacoes";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
-
-const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function Acao({ icone: Icone, titulo, descricao, atalho, onClick, disabled, children }: {
   icone: ComponentType<{ className?: string }>;
@@ -161,9 +160,8 @@ function Guia({ onAbrir }: { onAbrir: (id: string) => void }) {
 
   const grupos = useMemo(() => [...new Set((processos ?? []).map((p) => p.grupo))], [processos]);
   const lista = useMemo(() => {
-    const termo = semAcento(busca.trim());
     return (processos ?? []).filter(
-      (p) => (!grupo || p.grupo === grupo) && (!termo || semAcento(`${p.nome} ${p.descricao} ${explicacoes[p.id]?.resumo ?? ""}`).includes(termo)),
+      (p) => (!grupo || p.grupo === grupo) && combina(`${p.nome} ${p.descricao} ${explicacoes[p.id]?.resumo ?? ""}`, busca),
     );
   }, [processos, busca, grupo]);
 
